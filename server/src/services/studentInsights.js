@@ -101,5 +101,9 @@ export async function getWeeklyMetrics(userId, start, end) {
     averageMood: averageMood === null ? null : Number(averageMood.toFixed(1)),
     moodEntries: moodsWithScores.length,
     subjectMinutes,
+    completedTasks: tasks.filter((task) => task.status === "done" && task.completedAt && task.completedAt >= start && task.completedAt < end).map((task) => ({ title: task.title, subject: task.subject, completedAt: task.completedAt, source: task.source })),
+    pendingTasks: tasks.filter((task) => task.status !== "done").map((task) => ({ title: task.title, subject: task.subject, dueDate: task.dueDate, status: task.status })),
+    reportingTimezone: "UTC",
+    generatedAt: new Date(),
   };
 }

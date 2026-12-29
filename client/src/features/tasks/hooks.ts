@@ -19,6 +19,8 @@ export function useCreateTask() {
     mutationFn: (payload: TaskInput) => tasksApi.createTask(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["classroom"] });
+      queryClient.invalidateQueries({ queryKey: ["workload-rescue"] });
       toast.success("Task created");
     },
     onError: (err) => toast.error(getApiErrorMessage(err, "Could not create task")),
@@ -31,6 +33,8 @@ export function useUpdateTask() {
     mutationFn: ({ id, payload }: { id: string; payload: Partial<TaskInput> }) => tasksApi.updateTask(id, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["classroom"] });
+      queryClient.invalidateQueries({ queryKey: ["workload-rescue"] });
       toast.success("Task updated");
     },
     onError: (err) => toast.error(getApiErrorMessage(err, "Could not update task")),
@@ -43,6 +47,8 @@ export function useToggleCompleteTask() {
     mutationFn: (id: string) => tasksApi.toggleCompleteTask(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["classroom"] });
+      queryClient.invalidateQueries({ queryKey: ["workload-rescue"] });
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
     },
     onError: (err) => toast.error(getApiErrorMessage(err, "Could not update task")),
@@ -55,6 +61,8 @@ export function useCreateGoalFromTask() {
     mutationFn: (id: string) => tasksApi.createGoalFromTask(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["classroom"] });
+      queryClient.invalidateQueries({ queryKey: ["workload-rescue"] });
       queryClient.invalidateQueries({ queryKey: ["goals"] });
       toast.success("Added to Goals");
     },
@@ -68,6 +76,8 @@ export function useDeleteTask() {
     mutationFn: (id: string) => tasksApi.deleteTask(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["classroom"] });
+      queryClient.invalidateQueries({ queryKey: ["workload-rescue"] });
       toast.success("Task deleted");
     },
     onError: (err) => toast.error(getApiErrorMessage(err, "Could not delete task")),

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
 export function Reveal({
   children,
@@ -12,12 +12,13 @@ export function Reveal({
   y?: number;
   className?: string;
 }) {
+  const reducedMotion = useReducedMotion();
   return (
     <motion.div
-      initial={{ opacity: 0, y }}
+      initial={reducedMotion ? false : { opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: reducedMotion ? 0 : 0.3, delay: reducedMotion ? 0 : delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}
@@ -36,9 +37,10 @@ const item = {
 };
 
 export function RevealGroup({ children, className }: { children: ReactNode; className?: string }) {
+  const reducedMotion = useReducedMotion();
   return (
     <motion.div
-      initial="hidden"
+      initial={reducedMotion ? false : "hidden"}
       whileInView="show"
       viewport={{ once: true, margin: "-80px" }}
       variants={container}

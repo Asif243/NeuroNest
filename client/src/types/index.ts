@@ -49,6 +49,14 @@ export interface Task {
   dueDate: string | null;
   status: TaskStatus;
   source: TaskSource;
+  classroomCourseId?: string | null;
+  classroomLastSyncedAt?: string | null;
+  classroomDueChangedAt?: string | null;
+  classroomPreviousDueDate?: string | null;
+  classroomChecklist?: Array<{ _id: string; title: string; minutes: number; done: boolean }>;
+  classroomChecklistSource?: "rules" | "ai" | null;
+  classroomChecklistBriefHash?: string;
+  classroomChecklistCreatedAt?: string | null;
   classroomAssignmentId: string | null;
   classroomCourseName: string;
   classroomLink: string;
@@ -56,6 +64,7 @@ export interface Task {
   classroomSubmissionState: ClassroomSubmissionState;
   classroomGrade: number | null;
   classroomLate: boolean;
+  estimatedMinutes?: number | null;
   completedAt: string | null;
   linkedGoalId: string | null;
   createdAt: string;
@@ -109,6 +118,7 @@ export interface Course {
 }
 
 export interface ClassroomStatus {
+  autoSyncLabel?: string;
   configured: boolean;
   connected: boolean;
   status: "connected" | "disconnected" | "error";

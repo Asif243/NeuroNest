@@ -266,3 +266,36 @@ are entered. Do not commit `.env` files or paste production secrets into chat.
 - One residual `npm audit` finding (`uuid` <11.1.1 via a transitive `googleapis` → `gaxios` dependency, moderate
   severity) has no available non-breaking fix upstream at time of writing; the vulnerable code path (buffer
   bounds on a UUID `buf` argument) is never exercised by this codebase.
+
+
+## Reports, recovery security and Deadline Rescue
+
+- Weekly Reports now defaults to the current UTC week; choose any date to generate that Monday-to-Sunday report. Regenerate existing reports to include completed task titles, courses and recorded completion dates in the Windows-friendly UTF-8 text download. Tasks created as done receive completion timestamps. Classroom re-sync preserves existing completion timestamps and uses Google submission history for newly observed completions when available. Old missing or previously overwritten timestamps cannot be reconstructed automatically.
+- The planner requires exactly one selected course and filters tasks and retained pinned blocks on the server. No other course is included in generation. Generated times use UTC and start with the remaining days of this week.
+- Stress Tracker automatically displays a conclusion, supporting activity and practical next steps. These work without an AI API key; self-reported stress remains separate from workload estimates.
+- Deadline Rescue appears on Dashboard and Stress Tracker. It detects cumulative deadline collisions over the next seven days, accounts for recorded task-linked focus sessions, identifies overdue/undated tasks, and lets students simulate different daily study capacities. Students can enter total effort estimates in the task form; otherwise priority defaults are used. Effort sources and calculation assumptions are visible; this is an explainable planning engine, not a trained prediction model.
+- Forgot Password now requires an emailed six-digit code with a 10-minute expiry, five attempts per challenge and atomic single use. The unauthenticated direct-reset endpoint is removed. Password changes invalidate old access tokens and refresh sessions.
+- In Settings, local-password users can enable an additional authenticator factor specifically for password recovery. Setup requires the current password and a valid TOTP code. The secret is encrypted with the existing `TOKEN_ENCRYPTION_KEY`; eight one-time backup codes are shown once and stored only as hashes. Normal login is unchanged. Recovery requires email OTP plus authenticator/backup code when enabled; TOTP recovery replay is prevented.
+
+Email recovery requires working SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_SECURE`, `EMAIL_FROM`) and a trusted HTTPS `CLIENT_URL` in production. It fails closed if email is not configured. Authenticator setup requires the existing 64-character hex `TOKEN_ENCRYPTION_KEY`; do not rotate it without migrating encrypted secrets.
+
+Validation: `npm test --workspace=server` and `npm run build:client`. The tests run without live MongoDB/SMTP credentials, using model stubs for controller regressions and RFC 6238 test vectors for the authenticator. Live email delivery and Google Classroom synchronization still require configured integrations.
+
+Security references: [OWASP password recovery guidance](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html) and [RFC 6238](https://www.rfc-editor.org/rfc/rfc6238).
+
+
+## Classroom Action Center
+
+Open **Classroom > Classroom Action Center** after connecting/syncing your account. This workspace addresses the gap between preparing work and actually submitting it:
+
+- A prioritized queue highlights local-completion/submission gaps, overdue work, unverified states, and changed assignment instructions.
+- Build an assignment sprint from that assignment's imported brief. AI suggestions use only the selected assignment; an assignment-specific rules fallback remains available if AI is offline. Checkmarks persist in MongoDB and never claim to submit work to Google.
+- Original imported instructions remain visible. If the brief changes after generation, existing progress is retained and flagged for review. Rebuilding is explicit and asks before resetting checkmarks.
+- Cross-course deadlines on the same UTC day are highlighted; teacher deadline changes are recorded with old/new dates and generate in-app notifications after the next successful sync.
+- Jump directly into Pomodoro with the selected assignment, or copy a progress note to review/share yourself. No message is sent to teachers by the app.
+- Only synced Google submission state confirms submission. Reclaimed/unsubmitted work reopens even if an old grade exists. A locally completed task is not proof of submission.
+- Sync follows course/coursework pagination and stores stable Classroom course IDs to distinguish courses with the same name. Existing imported tasks are linked to IDs during the next sync.
+
+Validate with `npm test --workspace=server` and `npm run build:client`. An optional `npm run test:classroom:live --workspace=server` checks the running local API with temporary synthetic accounts/tasks and removes them afterward. It does not modify existing users' assignments or connect a Google account. Actual Google account consent/sync must be tested with your own connected account.
+
+For manual SMTP/OTP setup and a connection-only diagnostic, see [OTP_SETUP.md](OTP_SETUP.md). Run `npm run check:email --workspace=server` after adding SMTP credentials. Run `npm run check:ai --workspace=server` to verify model availability without sending student data.

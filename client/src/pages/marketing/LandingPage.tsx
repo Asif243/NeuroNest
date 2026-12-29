@@ -19,44 +19,37 @@ import { Reveal, RevealGroup, RevealItem } from "@/components/shared/Reveal";
 import { TiltCard } from "@/components/shared/TiltCard";
 import { CountUp } from "@/components/shared/CountUp";
 import { Marquee } from "@/components/shared/Marquee";
-import { StatusBadge } from "@/components/shared/StatusBadge";
 
 const FEATURES = [
   {
     icon: CheckSquare,
     title: "Task & Deadline Management",
     description: "Create, prioritize, and track tasks with subjects, due dates, and smart filters.",
-    status: "live" as const,
   },
   {
     icon: GraduationCap,
     title: "Google Classroom Sync",
     description: "Auto-import courses and assignments straight from Google Classroom.",
-    status: "live" as const,
   },
   {
     icon: Target,
     title: "Goal Tracking",
     description: "Set academic goals with milestones and watch your progress compound.",
-    status: "live" as const,
   },
   {
     icon: Sparkles,
     title: "AI Study Planner",
     description: "A personalized study schedule generated around your workload and energy.",
-    status: "soon" as const,
   },
   {
     icon: Smile,
     title: "Mood & Stress Tracking",
     description: "Log how you're feeling and spot patterns before burnout hits.",
-    status: "soon" as const,
   },
   {
     icon: Timer,
     title: "Pomodoro & Analytics",
     description: "Focus sessions and weekly reports that turn effort into insight.",
-    status: "soon" as const,
   },
 ];
 
@@ -79,7 +72,7 @@ export function LandingPage() {
         <div className="mx-auto max-w-4xl text-center">
           <Reveal>
             <div className="mx-auto mb-7 inline-flex items-center gap-2 rounded-full glass px-4 py-1.5 text-xs font-medium tracking-wide text-muted-foreground">
-              <Sparkles className="h-3.5 w-3.5 text-primary" />
+              <Sparkles className="h-3.5 w-3.5 text-primary-text" />
               Built for the way students actually work
             </div>
           </Reveal>
@@ -160,10 +153,9 @@ export function LandingPage() {
                   <Card className="h-full transition-shadow duration-300 hover:shadow-xl hover:shadow-primary/10">
                     <CardContent className="pt-6">
                       <div className="flex items-start justify-between">
-                        <div className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-brand shadow-lg shadow-primary/25">
+                        <div className="grid h-11 w-11 place-items-center rounded-xl bg-primary shadow-sm">
                           <feature.icon className="h-5 w-5 text-primary-foreground" />
                         </div>
-                        {feature.status === "soon" && <StatusBadge status="coming-soon" />}
                       </div>
                       <h3 className="mt-4 font-serif text-lg font-medium">{feature.title}</h3>
                       <p className="mt-1.5 text-sm text-muted-foreground">{feature.description}</p>
@@ -185,7 +177,7 @@ export function LandingPage() {
           ].map((item) => (
             <RevealItem key={item.title}>
               <div className="glass h-full rounded-2xl p-7">
-                <item.icon className="h-6 w-6 text-primary" />
+                <item.icon className="h-6 w-6 text-primary-text" />
                 <h3 className="mt-4 font-serif text-lg font-medium">{item.title}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">{item.body}</p>
               </div>

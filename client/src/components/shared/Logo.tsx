@@ -7,7 +7,7 @@ function LogoMark() {
     <motion.span
       whileHover={{ scale: 1.06, rotate: -4 }}
       transition={{ type: "spring", stiffness: 400, damping: 15 }}
-      className="relative grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-gradient-brand shadow-lg shadow-primary/30"
+      className="relative grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-primary shadow-sm"
     >
       <svg viewBox="0 0 28 28" fill="none" className="h-[19px] w-[19px]" aria-hidden="true">
         <path
@@ -33,7 +33,7 @@ export function Logo({ className, iconOnly = false }: { className?: string; icon
       <LogoMark />
       {!iconOnly && (
         <span className="font-serif text-[1.35rem] font-medium tracking-tight">
-          Neuro<span className="text-gradient">Nest</span>
+          Neuro<span className="text-primary-text">Nest</span>
         </span>
       )}
     </span>

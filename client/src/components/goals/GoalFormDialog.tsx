@@ -93,7 +93,7 @@ export function GoalFormDialog({
           <div className="space-y-1.5">
             <Label htmlFor="title">Title</Label>
             <Input id="title" placeholder="e.g. Finish thesis first draft" {...register("title")} />
-            {errors.title && <p className="text-xs text-destructive">{errors.title.message}</p>}
+            {errors.title && <p className="text-xs text-danger-foreground">{errors.title.message}</p>}
           </div>
 
           <div className="space-y-1.5">

@@ -1,3 +1,4 @@
+import { generateRawToken } from "../utils/encryption.js";
 import asyncHandler from "express-async-handler";
 import bcrypt from "bcryptjs";
 import User from "../models/User.js";
@@ -161,46 +162,28 @@ export const resendVerification = asyncHandler(async (req, res) => {
 });
 
 export const forgotPassword = asyncHandler(async (req, res) => {
-  const user = await User.findOne({ email: req.body.email?.toLowerCase(), authProvider: "local" });
-
+  if (!getIntegrationStatus().email.configured) throw ApiError.serviceUnavailable("Password recovery requires email delivery. Please contact support while email is being configured.");
+  const user = await User.findOne({ email: req.body.email?.toLowerCase(), authProvider: "local", isActive: true });
+  let challenge = generateRawToken();
   if (user) {
-    const rawToken = await createPasswordResetToken(user._id);
-    const resetUrl = `${process.env.CLIENT_URL}/reset-password/${rawToken}`;
-    await sendEmail({ to: user.email, ...passwordResetEmailTemplate({ name: user.name, resetUrl }) });
+    const { raw, code } = await createPasswordResetToken(user._id);
+    challenge = raw;
+    const resetUrl = `${process.env.CLIENT_URL}/reset-password/${raw}`;
+    await sendEmail({ to: user.email, ...passwordResetEmailTemplate({ name: user.name, resetUrl, code }) });
+  } else {
+    // Comparable password hashing work also occurs for unknown accounts.
+    await bcrypt.hash(generateRawToken(), 12);
   }
-
-  res.json({ success: true, message: "If that account exists, a password reset email has been sent" });
+  res.json({ success: true, message: "If that account exists, a recovery code has been emailed. It expires in 10 minutes.", data: { challenge } });
 });
 
 export const resetPassword = asyncHandler(async (req, res) => {
-  const record = await consumePasswordResetToken(req.params.token);
-  if (!record) throw ApiError.badRequest("Reset link is invalid or has expired");
-
   const passwordHash = await bcrypt.hash(req.body.password, 12);
-  await User.findByIdAndUpdate(record.user, { passwordHash });
-
-  res.json({ success: true, message: "Password reset successfully. You can now log in." });
-});
-
-/**
- * Resets a password directly against an email address, with no emailed
- * token step. Used because this deployment has no SMTP provider configured;
- * see server/.env.example to switch back to the token-based flow above once
- * one is. Existing sessions are revoked so a stale login can't outlive the
- * password change.
- */
-export const resetPasswordDirect = asyncHandler(async (req, res) => {
-  const { email, password } = req.body;
-
-  const user = await User.findOne({ email: email.toLowerCase(), authProvider: "local" });
-  if (!user) {
-    throw ApiError.notFound("No account with that email uses a password (it may sign in with Google instead)");
-  }
-
-  user.passwordHash = await bcrypt.hash(password, 12);
-  await user.save();
-  await revokeAllSessions(user._id);
-
+  const record = await consumePasswordResetToken(req.params.token, req.body.code, req.body.authenticatorCode);
+  if (!record) throw ApiError.badRequest("Recovery code or link is invalid, expired, or has reached its attempt limit. Request a new code.");
+  await User.findByIdAndUpdate(record.user, { passwordHash, passwordChangedAt: new Date() });
+  await revokeAllSessions(record.user);
+  clearRefreshCookie(res);
   res.json({ success: true, message: "Password reset successfully. You can now log in." });
 });
 
@@ -251,6 +234,7 @@ export const changePassword = asyncHandler(async (req, res) => {
   if (!valid) throw ApiError.unauthorized("Current password is incorrect");
 
   user.passwordHash = await bcrypt.hash(req.body.newPassword, 12);
+  user.passwordChangedAt = new Date();
   await user.save();
   await revokeAllSessions(user._id);
 

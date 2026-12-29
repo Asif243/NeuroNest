@@ -25,6 +25,7 @@ const schema = z.object({
   priority: z.enum(["low", "medium", "high"]),
   status: z.enum(["todo", "in-progress", "done"]),
   dueDate: z.string().optional(),
+  estimatedMinutes: z.string().refine((value) => !value || (Number.isInteger(Number(value)) && Number(value) >= 15 && Number(value) <= 14400), "Enter 15 to 14400 minutes"),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -50,12 +51,13 @@ export function TaskFormDialog({
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { title: "", description: "", subject: "", priority: "medium", status: "todo", dueDate: "" },
+    defaultValues: { title: "", description: "", subject: "", priority: "medium", status: "todo", dueDate: "", estimatedMinutes: "" },
   });
 
   useEffect(() => {
     if (open) {
       reset({
+        estimatedMinutes: task?.estimatedMinutes ? String(task.estimatedMinutes) : "",
         title: task?.title || "",
         description: task?.description || "",
         subject: task?.subject || "",
@@ -67,7 +69,7 @@ export function TaskFormDialog({
   }, [open, task, reset]);
 
   const onSubmit = (values: FormValues) => {
-    const payload = { ...values, dueDate: values.dueDate || null };
+    const payload = { ...values, dueDate: values.dueDate || null, estimatedMinutes: values.estimatedMinutes ? Number(values.estimatedMinutes) : null };
     const onSuccess = () => onOpenChange(false);
 
     if (isEditing && task) {
@@ -93,7 +95,7 @@ export function TaskFormDialog({
           <div className="space-y-1.5">
             <Label htmlFor="title">Title</Label>
             <Input id="title" placeholder="e.g. Finish research proposal" {...register("title")} />
-            {errors.title && <p className="text-xs text-destructive">{errors.title.message}</p>}
+            {errors.title && <p className="text-xs text-danger-foreground">{errors.title.message}</p>}
           </div>
 
           <div className="space-y-1.5">
@@ -152,6 +154,8 @@ export function TaskFormDialog({
               />
             </div>
           </div>
+
+          <div className="space-y-1.5"><Label htmlFor="estimatedMinutes">Estimated total effort (minutes)</Label><Input id="estimatedMinutes" type="number" min={15} max={14400} placeholder="Optional, e.g. 180" {...register("estimatedMinutes")} /><p className="text-xs text-muted-foreground">Deadline Rescue uses this estimate minus recorded task focus time. Leave blank to use a priority-based estimate.</p>{errors.estimatedMinutes && <p className="text-xs text-danger-foreground">{errors.estimatedMinutes.message}</p>}</div>
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

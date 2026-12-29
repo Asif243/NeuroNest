@@ -6,6 +6,7 @@ const router = Router();
 router.use(authenticate);
 router.get("/history", wellness.history);
 router.get("/insights", wellness.insights);
+router.get("/workload-rescue", wellness.workloadRescue);
 router.post("/checkin", wellness.checkIn);
 router.get("/resets", wellness.resetHistory);
 router.post("/resets", wellness.logReset);

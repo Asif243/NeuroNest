@@ -60,7 +60,7 @@ export function RegisterPage() {
             <User className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input id="name" placeholder="Ada Lovelace" className="pl-10" {...register("name")} />
           </div>
-          {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
+          {errors.name && <p className="text-xs text-danger-foreground">{errors.name.message}</p>}
         </div>
 
         <div className="space-y-1.5">
@@ -69,7 +69,7 @@ export function RegisterPage() {
             <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input id="email" type="email" placeholder="you@university.edu" className="pl-10" {...register("email")} />
           </div>
-          {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
+          {errors.email && <p className="text-xs text-danger-foreground">{errors.email.message}</p>}
         </div>
 
         <div className="space-y-1.5">
@@ -78,7 +78,7 @@ export function RegisterPage() {
             <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input id="password" type="password" placeholder="At least 8 characters" className="pl-10" {...register("password")} />
           </div>
-          {errors.password && <p className="text-xs text-destructive">{errors.password.message}</p>}
+          {errors.password && <p className="text-xs text-danger-foreground">{errors.password.message}</p>}
         </div>
 
         <Button type="submit" className="w-full" disabled={registerMutation.isPending}>
@@ -88,7 +88,7 @@ export function RegisterPage() {
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
         Already have an account?{" "}
-        <Link to="/login" className="font-medium text-primary hover:underline">
+        <Link to="/login" className="font-medium text-primary-text hover:underline">
           Log in
         </Link>
       </p>

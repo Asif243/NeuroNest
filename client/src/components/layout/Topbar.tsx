@@ -88,7 +88,7 @@ export function Topbar() {
             {unreadCount > 0 && (
               <button
                 onClick={() => markAllRead.mutate()}
-                className="flex items-center gap-1 text-xs text-primary hover:underline"
+                className="flex items-center gap-1 text-xs text-primary-text hover:underline"
               >
                 <CheckCheck className="h-3 w-3" /> Mark all read
               </button>
@@ -116,7 +116,7 @@ export function Topbar() {
           ))}
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild>
-            <Link to="/notifications" className="justify-center text-sm text-primary">
+            <Link to="/notifications" className="justify-center text-sm text-primary-text">
               View all
             </Link>
           </DropdownMenuItem>
@@ -150,7 +150,7 @@ export function Topbar() {
           <DropdownMenuSeparator />
           <DropdownMenuItem
             onClick={() => logout.mutate(undefined, { onSuccess: () => navigate("/login") })}
-            className="text-destructive focus:text-destructive"
+            className="text-danger-foreground focus:text-danger-foreground"
           >
             <LogOut className="mr-1 h-4 w-4" /> Log out
           </DropdownMenuItem>

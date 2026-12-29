@@ -42,7 +42,7 @@ export function MiniCalendar({ highlightedDates, today }: { highlightedDates: Da
               className={cn(
                 "relative grid aspect-square place-items-center rounded-lg text-xs",
                 inMonth ? "text-foreground" : "text-muted-foreground/40",
-                isToday && "bg-gradient-brand font-semibold text-primary-foreground"
+                isToday && "bg-primary font-semibold text-primary-foreground"
               )}
             >
               {format(day, "d")}

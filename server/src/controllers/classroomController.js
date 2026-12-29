@@ -31,6 +31,7 @@ export const getStatus = asyncHandler(async (req, res) => {
     success: true,
     data: {
       configured,
+      autoSyncLabel: process.env.VERCEL ? "Daily + manual refresh" : "Every 30 min",
       connected: Boolean(connection && connection.status === "connected"),
       status: connection?.status || "disconnected",
       googleEmail: connection?.googleEmail || null,

@@ -1,3 +1,4 @@
+import { queryClient } from "@/lib/queryClient";
 import { api } from "@/lib/api";
 
 interface Envelope<T> { success: boolean; data: T }
@@ -29,7 +30,20 @@ export interface StudyPlan {
   blocks: Array<{ _id: string; date: string; startTime: string; endTime: string; taskTitle: string; subject: string; minutes: number; locked: boolean }>;
 }
 
+export interface WorkloadRescue {
+  dailyMinutes: number; atRiskCount: number; requiredMinutes: number; peakShortfallMinutes: number; missingDeadlineCount: number; conclusion: string; assumptions: string;
+  deadlines: Array<{ id: string; title: string; subject: string; risk: string; estimateSource: string; remainingMinutes: number; nextAction: string; dueDate: string }>;
+}
+export interface CodingLabWorkspace {
+  connected: boolean;
+  courses: Array<{ id: string; name: string; section: string }>;
+  assignments: Array<{ _id: string; title: string; description: string; subject: string; dueDate: string | null; status: string; classroomCourseId: string; classroomCourseName: string; classroomLink: string; classroomSubmissionState: string }>;
+}
 export const advancedApi = {
+  async workloadRescue(dailyMinutes: number) {
+    const { data } = await api.get<Envelope<{ rescue: WorkloadRescue }>>("/wellness/workload-rescue", { params: { dailyMinutes } });
+    return data.data.rescue;
+  },
   async chat(messages: Array<{ role: "user" | "assistant"; content: string }>) {
     const { data } = await api.post<Envelope<{ message: string }>>("/ai/chat", { messages });
     return data.data.message;
@@ -37,6 +51,14 @@ export const advancedApi = {
   async chatHistory() {
     const { data } = await api.get<Envelope<{ messages: Array<{ role: "user" | "assistant"; content: string; createdAt: string }> }>>("/ai/chat/history");
     return data.data.messages;
+  },
+  async codingWorkspace() {
+    const { data } = await api.get<Envelope<CodingLabWorkspace>>("/ai/coding/workspace");
+    return data.data;
+  },
+  async codingCoach(input: { courseId: string; assignmentId?: string; mode: "coach" | "debug" | "quiz"; messages: Array<{ role: "user" | "assistant"; content: string }> }) {
+    const { data } = await api.post<Envelope<{ message: string }>>("/ai/coding/coach", input);
+    return data.data.message;
   },
   async latestPlan() {
     const { data } = await api.get<Envelope<{ plan: StudyPlan | null }>>("/ai/plan/latest");
@@ -84,8 +106,8 @@ export const advancedApi = {
     const { data } = await api.patch<Envelope<{ recommendation: unknown }>>(`/ai/wellness/recommendations/${id}`, { helpful });
     return data.data.recommendation;
   },
-  async studyRecommendations() {
-    const { data } = await api.post<Envelope<{ recommendations: Array<{ title: string; subject: string; reason: string; minutes: number }> }>>("/ai/study-recommendations");
+  async studyRecommendations(courseId?: string) {
+    const { data } = await api.post<Envelope<{ recommendations: Array<{ title: string; subject: string; reason: string; minutes: number }> }>>("/ai/study-recommendations", { courseId });
     return data.data.recommendations;
   },
   async focusSummary() {
@@ -98,6 +120,7 @@ export const advancedApi = {
   },
   async logFocus(input: { minutes: number; cycles: number; taskId?: string }) {
     const { data } = await api.post<Envelope<{ session: unknown }>>("/productivity/focus", input);
+    void queryClient.invalidateQueries({ queryKey: ["workload-rescue"] });
     return data.data.session;
   },
   async analytics() {
@@ -108,8 +131,8 @@ export const advancedApi = {
     const { data } = await api.get<Envelope<{ reports: Array<Record<string, unknown>> }>>("/productivity/reports");
     return data.data.reports;
   },
-  async generateReport() {
-    const { data } = await api.post<Envelope<{ report: Record<string, unknown> }>>("/productivity/reports/generate", {});
+  async generateReport(weekStart?: string) {
+    const { data } = await api.post<Envelope<{ report: Record<string, unknown> }>>("/productivity/reports/generate", { weekStart });
     return data.data.report;
   },
   async submitFeedback(input: { category: string; rating: number | null; message: string }) {

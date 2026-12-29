@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useInView, useMotionValue, useSpring } from "framer-motion";
+import { useInView, useMotionValue, useSpring, useReducedMotion } from "framer-motion";
 
 export function CountUp({
   value,
@@ -14,6 +14,7 @@ export function CountUp({
   decimals?: number;
   className?: string;
 }) {
+  const reducedMotion = useReducedMotion();
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-60px" });
   const motionValue = useMotionValue(0);
@@ -24,16 +25,17 @@ export function CountUp({
   }, [inView, value, motionValue]);
 
   useEffect(() => {
+    if (reducedMotion) return;
     return spring.on("change", (latest) => {
       if (ref.current) {
         ref.current.textContent = `${prefix}${latest.toFixed(decimals)}${suffix}`;
       }
     });
-  }, [spring, prefix, suffix, decimals]);
+  }, [spring, prefix, suffix, decimals, reducedMotion]);
 
   return (
     <span ref={ref} className={className}>
-      {prefix}0{suffix}
+      {prefix}{reducedMotion ? value.toFixed(decimals) : 0}{suffix}
     </span>
   );
 }

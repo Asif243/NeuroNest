@@ -16,7 +16,7 @@ export function ClassroomWidget() {
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle className="flex items-center gap-2 text-base">
-          <GraduationCap className="h-4 w-4 text-primary" /> Google Classroom
+          <GraduationCap className="h-4 w-4 text-primary-text" /> Google Classroom
         </CardTitle>
         {status?.connected && <Badge variant="success">Connected</Badge>}
       </CardHeader>
@@ -53,7 +53,7 @@ export function ClassroomWidget() {
                 </p>
               </div>
             </div>
-            {status.lastSyncError && <p className="text-xs text-destructive">{status.lastSyncError}</p>}
+            {status.lastSyncError && <p className="text-xs text-danger-foreground">{status.lastSyncError}</p>}
             <div className="flex gap-2">
               <Button variant="outline" size="sm" className="flex-1" onClick={() => sync.mutate()} disabled={sync.isPending}>
                 <RefreshCw className={sync.isPending ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"} />
@@ -62,7 +62,7 @@ export function ClassroomWidget() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-destructive hover:text-destructive"
+                className="text-danger-foreground hover:text-danger-foreground"
                 onClick={() => disconnect.mutate()}
                 disabled={disconnect.isPending}
               >

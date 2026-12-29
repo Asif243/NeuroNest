@@ -3,11 +3,15 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "NeuroNest backend — Node/Express/MongoDB API",
+  "description": "NeuroNest backend \u00e2\u20ac\u201d Node/Express/MongoDB API",
   "main": "server.js",
   "scripts": {
-    "dev": "node --watch server.js",
-    "start": "node server.js"
+    "dev": "nodemon --watch src --watch server.js --watch .env --ext js,json,env server.js",
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js",
+    "check:email": "node scripts/checkEmailSetup.js",
+    "check:ai": "node scripts/checkAiSetup.js",
+    "test:classroom:live": "node scripts/smokeClassroom.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

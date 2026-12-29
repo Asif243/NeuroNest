@@ -17,7 +17,6 @@ import { Aurora } from "@/components/shared/Aurora";
 import { Reveal } from "@/components/shared/Reveal";
 import { TiltCard } from "@/components/shared/TiltCard";
 import { Card, CardContent } from "@/components/ui/card";
-import { StatusBadge } from "@/components/shared/StatusBadge";
 
 const LIVE_FEATURES = [
   { icon: CheckSquare, title: "Task Management", body: "Create, edit, prioritize, filter, and search tasks by subject, priority, and deadline." },
@@ -27,7 +26,7 @@ const LIVE_FEATURES = [
   { icon: GraduationCap, title: "Google Classroom", body: "Connect your account and auto-import courses and coursework as tasks." },
 ];
 
-const UPCOMING_FEATURES = [
+const WELLNESS_FEATURES = [
   { icon: Wand2, title: "AI Study Planner" },
   { icon: Smile, title: "Mood Tracker" },
   { icon: Activity, title: "Stress Tracker" },
@@ -47,9 +46,8 @@ export function FeaturesPage() {
             A workspace that grows with the semester
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
-            Everything below marked <span className="font-medium text-foreground">live</span> works end-to-end today.
-            Everything marked <span className="font-medium text-foreground">coming soon</span> already has a
-            finished interface you can preview.
+            Plan your studies, manage assignments, track your wellbeing, and review your progress
+            in one connected workspace.
           </p>
         </Reveal>
       </section>
@@ -72,10 +70,9 @@ export function FeaturesPage() {
                   <Card className="h-full">
                     <CardContent className="pt-6">
                       <div className="flex items-center justify-between">
-                        <div className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-brand shadow-lg shadow-primary/25">
+                        <div className="grid h-11 w-11 place-items-center rounded-xl bg-primary shadow-sm">
                           <f.icon className="h-5 w-5 text-primary-foreground" />
                         </div>
-                        <StatusBadge status="in-progress" className="bg-success/15 text-success" />
                       </div>
                       <h3 className="mt-4 font-serif text-lg font-medium">{f.title}</h3>
                       <p className="mt-1.5 text-sm text-muted-foreground">{f.body}</p>
@@ -91,10 +88,10 @@ export function FeaturesPage() {
       <section className="px-4 pb-24 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-6xl">
           <h2 className="mb-6 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            In active development
+            Study, wellness &amp; productivity
           </h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {UPCOMING_FEATURES.map((f, i) => (
+            {WELLNESS_FEATURES.map((f, i) => (
               <motion.div
                 key={f.title}
                 initial={{ opacity: 0, y: 20 }}
@@ -103,9 +100,8 @@ export function FeaturesPage() {
                 transition={{ duration: 0.35, delay: (i % 4) * 0.06 }}
                 className="glass flex flex-col items-center gap-3 rounded-2xl p-6 text-center"
               >
-                <f.icon className="h-6 w-6 text-primary" />
+                <f.icon className="h-6 w-6 text-primary-text" />
                 <p className="text-sm font-medium">{f.title}</p>
-                <StatusBadge status="coming-soon" />
               </motion.div>
             ))}
           </div>

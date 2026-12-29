@@ -1,3 +1,4 @@
+import { RecoverySecurity } from "@/components/dashboard/RecoverySecurity";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -111,18 +112,18 @@ export function SettingsPage() {
               <div className="space-y-1.5">
                 <Label htmlFor="currentPassword">Current password</Label>
                 <Input id="currentPassword" type="password" {...register("currentPassword")} />
-                {errors.currentPassword && <p className="text-xs text-destructive">{errors.currentPassword.message}</p>}
+                {errors.currentPassword && <p className="text-xs text-danger-foreground">{errors.currentPassword.message}</p>}
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="newPassword">New password</Label>
                   <Input id="newPassword" type="password" {...register("newPassword")} />
-                  {errors.newPassword && <p className="text-xs text-destructive">{errors.newPassword.message}</p>}
+                  {errors.newPassword && <p className="text-xs text-danger-foreground">{errors.newPassword.message}</p>}
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="confirmPassword">Confirm new password</Label>
                   <Input id="confirmPassword" type="password" {...register("confirmPassword")} />
-                  {errors.confirmPassword && <p className="text-xs text-destructive">{errors.confirmPassword.message}</p>}
+                  {errors.confirmPassword && <p className="text-xs text-danger-foreground">{errors.confirmPassword.message}</p>}
                 </div>
               </div>
               <Button type="submit" disabled={changePassword.isPending}>
@@ -164,9 +165,11 @@ export function SettingsPage() {
         </CardContent>
       </Card>
 
+      {user?.authProvider === "local" && <RecoverySecurity />}
+
       <Card className="border-destructive/40">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-destructive">
+          <CardTitle className="flex items-center gap-2 text-danger-foreground">
             <AlertTriangle className="h-4 w-4" /> Danger zone
           </CardTitle>
           <CardDescription>Permanently delete your account and all of your data.</CardDescription>

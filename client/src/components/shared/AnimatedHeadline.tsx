@@ -34,7 +34,7 @@ export function AnimatedHeadline({
         <span key={i} className="inline-block overflow-hidden pb-1 align-bottom">
           <motion.span
             variants={word}
-            className={cn("inline-block", i >= words.length - highlightLast && "text-gradient")}
+            className={cn("inline-block", i >= words.length - highlightLast && "text-primary-text")}
           >
             {w}
             {i < words.length - 1 ? " " : ""}

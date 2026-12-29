@@ -91,7 +91,7 @@ function NotificationRow({
 
   return (
     <div className={cn("glass flex items-start gap-3 rounded-xl p-4", !notification.isRead && "border-primary/30")}>
-      <div className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-xl", !notification.isRead ? "bg-gradient-brand text-primary-foreground" : "bg-muted text-muted-foreground")}>
+      <div className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-xl", !notification.isRead ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>
         <Icon className="h-4 w-4" />
       </div>
       <div className="min-w-0 flex-1">

@@ -104,7 +104,7 @@ export function CommandPalette() {
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          className="fixed inset-0 z-110 flex items-start justify-center bg-black/60 backdrop-blur-sm px-4 pt-[12vh]"
+          className="fixed inset-0 z-110 flex items-start justify-center bg-overlay/65 backdrop-blur-sm px-4 pt-[12vh]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -157,7 +157,7 @@ export function CommandPalette() {
                           onClick={() => select(entry)}
                           className={cn(
                             "flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left text-sm transition-colors",
-                            isActive ? "bg-gradient-brand text-primary-foreground" : "hover:bg-muted/50"
+                            isActive ? "bg-primary text-primary-foreground" : "hover:bg-muted/50"
                           )}
                         >
                           <entry.icon className="h-4 w-4 shrink-0" />

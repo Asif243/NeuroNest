@@ -34,7 +34,7 @@ export function AboutPage() {
               <TiltCard maxTilt={5}>
                 <Card className="h-full">
                   <CardContent className="flex gap-4 pt-6">
-                    <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-brand shadow-lg shadow-primary/25">
+                    <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary shadow-sm">
                       <v.icon className="h-5 w-5 text-primary-foreground" />
                     </div>
                     <div>

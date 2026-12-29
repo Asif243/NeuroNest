@@ -6,6 +6,8 @@ const router = Router();
 router.use(authenticate);
 router.post("/chat", ai.chat);
 router.get("/chat/history", ai.chatHistory);
+router.get("/coding/workspace", ai.codingWorkspace);
+router.post("/coding/coach", ai.codingCoach);
 router.get("/plan/latest", ai.latestPlan);
 router.post("/plan", ai.generatePlan);
 router.patch("/plan/:planId/blocks/:blockId", ai.updatePlanBlock);

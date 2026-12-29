@@ -139,11 +139,11 @@ export function TasksPage() {
                     <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                       <span>{task.subject}</span>
                       {task.dueDate && (
-                        <span className={cn(overdue && "font-medium text-destructive")}>
+                        <span className={cn(overdue && "font-medium text-danger-foreground")}>
                           · {format(new Date(task.dueDate), "MMM d")}
                         </span>
                       )}
-                      {task.source === "classroom" && <span className="text-primary">· Classroom</span>}
+                      {task.source === "classroom" && <span className="text-primary-text">· Classroom</span>}
                     </div>
                   </div>
                   {task.source === "classroom" && (
@@ -182,7 +182,7 @@ export function TasksPage() {
                         </DropdownMenuItem>
                       )}
                       <DropdownMenuItem
-                        className="text-destructive focus:text-destructive"
+                        className="text-danger-foreground focus:text-danger-foreground"
                         onClick={() => setDeletingTask(task)}
                       >
                         <Trash2 className="mr-1 h-3.5 w-3.5" /> Delete

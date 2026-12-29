@@ -28,6 +28,7 @@ export function LoginPage() {
 
   const {
     register,
+    watch,
     handleSubmit,
     formState: { errors },
   } = useForm<FormValues>({ resolver: zodResolver(schema) });
@@ -74,13 +75,13 @@ export function LoginPage() {
             <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input id="email" type="email" placeholder="you@university.edu" className="pl-10" {...register("email")} />
           </div>
-          {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
+          {errors.email && <p className="text-xs text-danger-foreground">{errors.email.message}</p>}
         </div>
 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <Label htmlFor="password">Password</Label>
-            <Link to="/forgot-password" className="text-xs text-primary hover:underline">
+            <Link to="/forgot-password" state={{ email: watch("email") }} className="text-xs text-primary-text hover:underline">
               Forgot password?
             </Link>
           </div>
@@ -88,7 +89,7 @@ export function LoginPage() {
             <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input id="password" type="password" placeholder="••••••••" className="pl-10" {...register("password")} />
           </div>
-          {errors.password && <p className="text-xs text-destructive">{errors.password.message}</p>}
+          {errors.password && <p className="text-xs text-danger-foreground">{errors.password.message}</p>}
         </div>
 
         <Button type="submit" className="w-full" disabled={login.isPending}>
@@ -96,9 +97,11 @@ export function LoginPage() {
         </Button>
       </form>
 
+      <Button variant="outline" asChild className="mt-4 w-full"><Link to="/forgot-password" state={{ email: watch("email") }}><Mail className="h-4 w-4" />Forgot password? Reset with email OTP</Link></Button>
+
       <p className="mt-6 text-center text-sm text-muted-foreground">
         Don't have an account?{" "}
-        <Link to="/register" className="font-medium text-primary hover:underline">
+        <Link to="/register" className="font-medium text-primary-text hover:underline">
           Create one
         </Link>
       </p>

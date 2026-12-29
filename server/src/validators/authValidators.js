@@ -20,6 +20,7 @@ export const emailOnlyValidator = [
 ];
 
 export const resetPasswordValidator = [
+  body("code").isString().matches(/^\d{6}$/).withMessage("Enter the six-digit recovery code"),
   param("token").isString().isLength({ min: 10 }),
   body("password")
     .isLength({ min: 8 })
@@ -29,15 +30,6 @@ export const resetPasswordValidator = [
 ];
 
 export const verifyEmailValidator = [param("token").isString().isLength({ min: 10 })];
-
-export const directResetPasswordValidator = [
-  body("email").trim().isEmail().withMessage("A valid email is required").normalizeEmail(),
-  body("password")
-    .isLength({ min: 8 })
-    .withMessage("Password must be at least 8 characters")
-    .matches(/\d/)
-    .withMessage("Password must contain at least one number"),
-];
 
 export const changePasswordValidator = [
   body("currentPassword").notEmpty().withMessage("Current password is required"),

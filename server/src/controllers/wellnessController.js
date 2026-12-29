@@ -3,6 +3,9 @@ import MoodEntry from "../models/MoodEntry.js";
 import { ApiError } from "../utils/ApiError.js";
 import { getStudentContext } from "../services/studentInsights.js";
 import { analyzeMoodText, summarizeMoodSemantics } from "../services/moodSemantics.js";
+import { buildWorkloadRescue, buildStressGuidance } from "../services/workloadRescue.js";
+import Task from "../models/Task.js";
+import FocusSession from "../models/FocusSession.js";
 import WellnessReset from "../models/WellnessReset.js";
 
 const todayKey = () => new Date().toISOString().slice(0, 10);
@@ -58,6 +61,7 @@ export const insights = asyncHandler(async (req, res) => {
     overdueTasks: context.overdueTasks,
     recentFocusMinutes: context.focusMinutes,
     lowMoodStreak: context.lowMoodStreak,
+    guidance: buildStressGuidance(context),
     latestCheckIn: latest,
     semantic: { themes: semanticThemes, sentimentCounts, analyzedDays: semanticEntries.filter((entry) => entry.semanticAnalysis).length, latest: latest?.semanticAnalysis || null },
   } });
@@ -80,4 +84,12 @@ export const logReset = asyncHandler(async (req, res) => {
 export const resetHistory = asyncHandler(async (req, res) => {
   const resets = await WellnessReset.find({ user: req.user._id }).sort({ createdAt: -1 }).limit(20).lean();
   res.json({ success: true, data: { resets } });
+});
+
+export const workloadRescue = asyncHandler(async (req, res) => {
+  const dailyMinutes = Number(req.query.dailyMinutes ?? 180);
+  if (!Number.isInteger(dailyMinutes) || dailyMinutes < 30 || dailyMinutes > 720) throw ApiError.badRequest("Study capacity must be 30 to 720 minutes per day.");
+  const tasks = await Task.find({ user: req.user._id, status: { $ne: "done" } }).lean();
+  const sessions = await FocusSession.find({ user: req.user._id, task: { $in: tasks.map((task) => task._id) } }).select("task minutes").lean();
+  res.json({ success: true, data: { rescue: buildWorkloadRescue(tasks, sessions, dailyMinutes) } });
 });

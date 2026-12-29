@@ -30,7 +30,7 @@ export function PortalSelectPage() {
         <RevealItem>
           <TiltCard maxTilt={5} className="h-full">
             <div className="flex h-full flex-col items-center rounded-2xl glass-strong p-8 text-center shadow-xl shadow-black/10">
-              <span className="grid h-16 w-16 place-items-center rounded-2xl bg-gradient-brand shadow-lg shadow-primary/30">
+              <span className="grid h-16 w-16 place-items-center rounded-2xl bg-primary shadow-sm">
                 <GraduationCap className="h-8 w-8 text-primary-foreground" />
               </span>
               <h2 className="mt-5 font-serif text-2xl font-medium">Student</h2>
@@ -62,9 +62,9 @@ export function PortalSelectPage() {
             >
               <span
                 className="grid h-16 w-16 place-items-center rounded-2xl shadow-lg"
-                style={{ background: "oklch(0.55 0.21 25)", boxShadow: "0 10px 30px -8px oklch(0.55 0.21 25 / 50%)" }}
+                style={{ background: "var(--primary)", boxShadow: "var(--shadow-card)" }}
               >
-                <ShieldCheck className="h-8 w-8 text-white" />
+                <ShieldCheck className="h-8 w-8 text-primary-foreground" />
               </span>
               <h2 className="mt-5 font-serif text-2xl font-medium">Administrator</h2>
               <p className="mt-2 text-sm text-muted-foreground">
@@ -73,7 +73,7 @@ export function PortalSelectPage() {
               <p className="mt-2 text-xs text-muted-foreground/70">Administrator accounts are provisioned — there's no sign-up.</p>
               <span
                 className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium"
-                style={{ color: "oklch(0.55 0.21 25)" }}
+                style={{ color: "var(--primary)" }}
               >
                 Continue as admin
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />

@@ -1,3 +1,8 @@
+import User from "../models/User.js";
+import { decryptToken } from "../utils/encryption.js";
+import { matchingTotpStep } from "./recoveryTotp.js";
+import { randomInt } from "node:crypto";
+import bcrypt from "bcryptjs";
 import EmailVerificationToken from "../models/EmailVerificationToken.js";
 import PasswordResetToken from "../models/PasswordResetToken.js";
 import Session from "../models/Session.js";
@@ -26,24 +31,31 @@ export async function consumeEmailVerificationToken(rawToken) {
 
 export async function createPasswordResetToken(userId) {
   const raw = generateRawToken();
-  await PasswordResetToken.create({
-    user: userId,
-    tokenHash: hashToken(raw),
-    expiresAt: new Date(Date.now() + 1 * HOUR),
-  });
-  return raw;
+  const code = String(randomInt(100000, 1000000));
+  await PasswordResetToken.deleteMany({ user: userId });
+  await PasswordResetToken.create({ user: userId, tokenHash: hashToken(raw), codeHash: await bcrypt.hash(code, 12), expiresAt: new Date(Date.now() + 10 * 60 * 1000) });
+  return { raw, code };
 }
 
-export async function consumePasswordResetToken(rawToken) {
-  const record = await PasswordResetToken.findOne({
-    tokenHash: hashToken(rawToken),
-    expiresAt: { $gt: new Date() },
-    usedAt: null,
-  });
-  if (!record) return null;
-  record.usedAt = new Date();
-  await record.save();
-  return record;
+export async function consumePasswordResetToken(rawToken, code, authenticatorCode) {
+  if (typeof rawToken !== "string" || !/^\d{6}$/.test(String(code || ""))) return null;
+  const record = await PasswordResetToken.findOneAndUpdate({ tokenHash: hashToken(rawToken), expiresAt: { $gt: new Date() }, usedAt: null, attempts: { $lt: 5 } }, { $inc: { attempts: 1 } }, { new: true });
+  if (!record || !record.codeHash || !(await bcrypt.compare(String(code), record.codeHash))) return null;
+  const user = await User.findById(record.user).select("+recoveryTotpSecret +recoveryBackupHashes +recoveryTotpLastStep");
+  if (!user) return null;
+  if (user.recoveryTotpSecret) {
+    const step = matchingTotpStep(decryptToken(user.recoveryTotpSecret), authenticatorCode);
+    if (step !== null) {
+      const claimed = await User.findOneAndUpdate({ _id: user._id, $or: [{ recoveryTotpLastStep: { $lt: step } }, { recoveryTotpLastStep: { $exists: false } }] }, { $set: { recoveryTotpLastStep: step } });
+      if (!claimed) return null;
+    } else {
+      if (typeof authenticatorCode !== "string" || !/^[a-f0-9]{32}$/.test(authenticatorCode)) return null;
+      const backupHash = hashToken(authenticatorCode);
+      const claimed = await User.findOneAndUpdate({ _id: user._id, recoveryBackupHashes: backupHash }, { $pull: { recoveryBackupHashes: backupHash } });
+      if (!claimed) return null;
+    }
+  }
+  return PasswordResetToken.findOneAndUpdate({ _id: record._id, usedAt: null, expiresAt: { $gt: new Date() } }, { $set: { usedAt: new Date() } }, { new: true });
 }
 
 export async function createSession(userId, { userAgent, ip } = {}) {

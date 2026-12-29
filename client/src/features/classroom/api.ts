@@ -31,3 +31,28 @@ export function getClassroomConnectUrl() {
   const token = useAuthStore.getState().accessToken;
   return `${API_URL}/classroom/connect?token=${encodeURIComponent(token || "")}`;
 }
+
+export interface ClassroomActionItem {
+  id: string; title: string; courseId: string | null; course: string; dueDate: string | null;
+  previousDueDate: string | null; dueChangedAt: string | null; lastSyncedAt: string | null;
+  link: string; submissionState: string; state: string; reason: string; completedSteps: number;
+  totalSteps: number; progress: number; staleBrief: boolean; nextStep: string | null;
+}
+export interface ClassroomCenter {
+  assessedAt: string;
+  counts: { total: number; submitted: number; submissionGaps: number; overdue: number; dueSoon: number; changedDeadlines: number };
+  collisions: Array<{ date: string; count: number; courses: string[]; assignmentIds: string[] }>;
+  items: ClassroomActionItem[];
+}
+export async function getClassroomActionCenter() {
+  return (await api.get<ApiSuccess<{ center: ClassroomCenter }>>("/classroom/action-center")).data.data.center;
+}
+export async function getAssignmentSprint(id: string) {
+  return (await api.get<ApiSuccess<{ task: Task }>>(`/classroom/assignments/${id}/sprint`)).data.data.task;
+}
+export async function createAssignmentSprint(id: string, rebuild = false) {
+  return (await api.post<ApiSuccess<{ task: Task }>>(`/classroom/assignments/${id}/sprint`, { rebuild })).data.data.task;
+}
+export async function updateAssignmentStep(id: string, stepId: string, done: boolean) {
+  return (await api.patch<ApiSuccess<{ task: Task }>>(`/classroom/assignments/${id}/sprint/${stepId}`, { done })).data.data.task;
+}

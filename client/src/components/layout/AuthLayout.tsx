@@ -1,3 +1,4 @@
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { Link, Outlet } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, GraduationCap, CheckSquare, Sparkles } from "lucide-react";
@@ -31,7 +32,7 @@ export function AuthLayout() {
               animate={{ opacity: 1, y: [0, -10, 0] }}
               transition={{ opacity: { duration: 0.6, delay: chip.delay }, y: { duration: 5, repeat: Infinity, ease: "easeInOut", delay: chip.delay } }}
             >
-              <chip.icon className="h-3.5 w-3.5 text-primary" />
+              <chip.icon className="h-3.5 w-3.5 text-primary-text" />
               {chip.label}
             </motion.div>
           ))}
@@ -50,6 +51,7 @@ export function AuthLayout() {
       </div>
 
       <div className="relative flex flex-1 items-center justify-center overflow-y-auto px-4 py-10">
+        <div className="absolute right-4 top-4"><ThemeToggle /></div>
         <div className="pointer-events-none absolute inset-0 -z-10 lg:hidden">
           <Aurora />
         </div>

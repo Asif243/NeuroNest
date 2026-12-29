@@ -56,7 +56,7 @@ export function GoalCard({
             <DropdownMenuItem onClick={onEdit}>
               <Pencil className="mr-1 h-3.5 w-3.5" /> Edit
             </DropdownMenuItem>
-            <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={onDelete}>
+            <DropdownMenuItem className="text-danger-foreground focus:text-danger-foreground" onClick={onDelete}>
               <Trash2 className="mr-1 h-3.5 w-3.5" /> Delete
             </DropdownMenuItem>
           </DropdownMenuContent>

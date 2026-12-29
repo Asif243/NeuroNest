@@ -33,3 +33,10 @@ coverage/
 
 # Misc
 *.local
+
+# Local dependency cache
+.npm-cache/
+
+# Deployment metadata and local production secrets
+.vercel/
+.deploy/

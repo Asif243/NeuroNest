@@ -46,13 +46,13 @@ export function ContactPage() {
           </p>
           <div className="mt-8 space-y-4">
             <div className="flex items-center gap-3 text-sm">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-brand">
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary">
                 <Mail className="h-4 w-4 text-primary-foreground" />
               </span>
               hello@neuronest.app
             </div>
             <div className="flex items-center gap-3 text-sm">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-brand">
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary">
                 <MessageSquare className="h-4 w-4 text-primary-foreground" />
               </span>
               Typical response time: under 24 hours
@@ -65,7 +65,7 @@ export function ContactPage() {
             <CardContent className="pt-6">
               {sent ? (
                 <div className="flex flex-col items-center gap-3 py-10 text-center">
-                  <CheckCircle2 className="h-10 w-10 text-success" />
+                  <CheckCircle2 className="h-10 w-10 text-success-foreground" />
                   <p className="font-semibold">Message received</p>
                   <p className="text-sm text-muted-foreground">Thanks for reaching out — we'll get back to you soon.</p>
                   <Button variant="outline" size="sm" onClick={() => setSent(false)} className="mt-2">
@@ -77,17 +77,17 @@ export function ContactPage() {
                   <div className="space-y-1.5">
                     <Label htmlFor="name">Name</Label>
                     <Input id="name" placeholder="Ada Lovelace" {...register("name")} />
-                    {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
+                    {errors.name && <p className="text-xs text-danger-foreground">{errors.name.message}</p>}
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="email">Email</Label>
                     <Input id="email" type="email" placeholder="you@university.edu" {...register("email")} />
-                    {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
+                    {errors.email && <p className="text-xs text-danger-foreground">{errors.email.message}</p>}
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="message">Message</Label>
                     <Textarea id="message" placeholder="How can we help?" {...register("message")} />
-                    {errors.message && <p className="text-xs text-destructive">{errors.message.message}</p>}
+                    {errors.message && <p className="text-xs text-danger-foreground">{errors.message.message}</p>}
                   </div>
                   <Button type="submit" className="w-full" disabled={isSubmitting}>
                     {isSubmitting ? "Sending..." : "Send message"}

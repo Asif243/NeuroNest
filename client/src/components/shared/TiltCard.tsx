@@ -1,5 +1,5 @@
 import { useState, type ReactNode, type PointerEvent } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 export function TiltCard({
@@ -11,6 +11,7 @@ export function TiltCard({
   className?: string;
   maxTilt?: number;
 }) {
+  const reducedMotion = useReducedMotion();
   const [hovered, setHovered] = useState(false);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -27,6 +28,7 @@ export function TiltCard({
   );
 
   const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (reducedMotion) return;
     const rect = e.currentTarget.getBoundingClientRect();
     x.set((e.clientX - rect.left) / rect.width - 0.5);
     y.set((e.clientY - rect.top) / rect.height - 0.5);
@@ -49,7 +51,7 @@ export function TiltCard({
       <motion.div
         aria-hidden="true"
         className="pointer-events-none absolute -inset-px rounded-[inherit] transition-opacity duration-300"
-        style={{ background: glowBackground, opacity: hovered ? 1 : 0 }}
+        style={{ background: glowBackground, opacity: hovered && !reducedMotion ? 0.3 : 0 }}
       />
       {children}
     </motion.div>

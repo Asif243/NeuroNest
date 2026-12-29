@@ -16,6 +16,12 @@ const userSchema = new mongoose.Schema(
     university: { type: String, default: "" },
     bio: { type: String, default: "", maxlength: 280 },
     timezone: { type: String, default: "UTC" },
+    recoveryTotpSecret: { type: String, select: false },
+    recoveryTotpLastStep: { type: Number, default: -1, select: false },
+    recoveryBackupHashes: { type: [String], default: [], select: false },
+    recoveryTotpPending: { type: String, select: false },
+    recoveryTotpPendingExpiresAt: { type: Date, select: false },
+    passwordChangedAt: { type: Date },
     lastLoginAt: { type: Date },
   },
   { timestamps: true }

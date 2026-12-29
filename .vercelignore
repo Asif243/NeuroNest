@@ -1,0 +1,15 @@
+node_modules
+**/node_modules
+.git
+.npm-cache
+.vercel
+.deploy
+**/.env
+**/.env.local
+**/.env.*.local
+server/.env.*
+!server/.env.example
+client/dist
+server/tests
+server/scripts
+*.log

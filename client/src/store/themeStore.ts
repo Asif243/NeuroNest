@@ -9,6 +9,7 @@ function getInitialTheme(): Theme {
 
 function applyTheme(theme: Theme) {
   document.documentElement.classList.toggle("dark", theme === "dark");
+  document.documentElement.style.colorScheme = theme;
   try {
     localStorage.setItem("neuronest-theme", theme);
   } catch {

@@ -1,3 +1,4 @@
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -23,6 +24,7 @@ export function AdminLoginPage() {
 
   const {
     register,
+    watch,
     handleSubmit,
     formState: { errors },
   } = useForm<FormValues>({ resolver: zodResolver(schema) });
@@ -46,6 +48,7 @@ export function AdminLoginPage() {
         }}
       />
 
+      <div className="absolute right-4 top-4"><ThemeToggle /></div>
       <div className="w-full max-w-sm">
         <Link
           to="/"
@@ -55,7 +58,7 @@ export function AdminLoginPage() {
         </Link>
 
         <div className="mb-8 flex flex-col items-center gap-3 text-center">
-          <span className="grid h-12 w-12 place-items-center rounded-lg bg-gradient-brand shadow-lg shadow-primary/30">
+          <span className="grid h-12 w-12 place-items-center rounded-lg bg-primary shadow-sm">
             <ShieldCheck className="h-6 w-6 text-primary-foreground" />
           </span>
           <div>
@@ -72,7 +75,7 @@ export function AdminLoginPage() {
                 <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input id="email" type="email" placeholder="you@umt.edu.pk" className="pl-10" {...register("email")} />
               </div>
-              {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
+              {errors.email && <p className="text-xs text-danger-foreground">{errors.email.message}</p>}
             </div>
 
             <div className="space-y-1.5">
@@ -81,18 +84,19 @@ export function AdminLoginPage() {
                 <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input id="password" type="password" placeholder="••••••••" className="pl-10" {...register("password")} />
               </div>
-              {errors.password && <p className="text-xs text-destructive">{errors.password.message}</p>}
+              {errors.password && <p className="text-xs text-danger-foreground">{errors.password.message}</p>}
             </div>
 
             <Button type="submit" className="w-full" disabled={adminLogin.isPending}>
               {adminLogin.isPending ? "Signing in..." : "Sign in"}
             </Button>
           </form>
+          <Button asChild variant="outline" className="mt-4 w-full"><Link to="/forgot-password" state={{ email: watch("email"), returnTo: "/admin/login" }}><Mail className="h-4 w-4" />Forgot password? Reset with email OTP</Link></Button>
         </div>
 
         <p className="mt-6 text-center text-xs text-muted-foreground">
           Not an administrator?{" "}
-          <Link to="/login" className="font-medium text-primary hover:underline">
+          <Link to="/login" className="font-medium text-primary-text hover:underline">
             Go to student login
           </Link>
         </p>

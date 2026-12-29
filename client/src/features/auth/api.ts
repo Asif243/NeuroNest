@@ -40,17 +40,12 @@ export async function resendVerification(email: string) {
 }
 
 export async function forgotPassword(email: string) {
-  const res = await api.post<ApiSuccess<null>>("/auth/forgot-password", { email });
+  const res = await api.post<ApiSuccess<{ challenge: string }>>("/auth/forgot-password", { email });
   return res.data;
 }
 
-export async function resetPassword(token: string, password: string) {
-  const res = await api.post<ApiSuccess<null>>(`/auth/reset-password/${token}`, { password });
-  return res.data;
-}
-
-export async function resetPasswordDirect(payload: { email: string; password: string }) {
-  const res = await api.post<ApiSuccess<null>>("/auth/reset-password-direct", payload);
+export async function resetPassword(token: string, password: string, code: string, authenticatorCode?: string) {
+  const res = await api.post<ApiSuccess<null>>(`/auth/reset-password/${token}`, { password, code, authenticatorCode });
   return res.data;
 }
 
@@ -84,4 +79,14 @@ export async function changePassword(payload: { currentPassword: string; newPass
 
 export async function logoutAllDevices() {
   await api.post("/auth/logout-all");
+}
+
+export async function recoverySecurityStatus() {
+  return (await api.get<ApiSuccess<{ enabled: boolean }>>("/auth/recovery-security")).data.data;
+}
+export async function setupRecoverySecurity(password: string) {
+  return (await api.post<ApiSuccess<{ secret: string }>>("/auth/recovery-security/setup", { password })).data.data;
+}
+export async function updateRecoverySecurity(action: "enable" | "disable", password: string, code: string) {
+  return (await api.post<ApiSuccess<{ enabled: boolean; backupCodes?: string[] }>>(`/auth/recovery-security/${action}`, { password, code })).data.data;
 }

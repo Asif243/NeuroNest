@@ -4,7 +4,6 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "react-hot-toast";
 import { queryClient } from "@/lib/queryClient";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { ComingSoonOverlay } from "@/components/shared/ComingSoonOverlay";
 import { useInitAuth } from "@/features/auth/hooks";
 
 function AuthBootstrap({ children }: { children: ReactNode }) {
@@ -18,12 +17,13 @@ export function AppProviders({ children }: { children: ReactNode }) {
       <BrowserRouter>
         <TooltipProvider delayDuration={200}>
           <AuthBootstrap>{children}</AuthBootstrap>
-          <ComingSoonOverlay />
           <Toaster
             position="top-right"
             toastOptions={{
               className: "glass-strong !text-foreground",
-              style: { background: "var(--color-popover)", color: "var(--color-popover-foreground)" },
+              style: { background: "var(--popover)", color: "var(--body)", border: "1px solid var(--border)", borderRadius: "16px", boxShadow: "var(--shadow-elevated)" },
+              success: { iconTheme: { primary: "var(--success)", secondary: "var(--surface)" } },
+              error: { iconTheme: { primary: "var(--danger)", secondary: "var(--surface)" } },
             }}
           />
         </TooltipProvider>

@@ -30,7 +30,7 @@ export function Aurora({ className }: { className?: string }) {
       aria-hidden="true"
     >
       <motion.div
-        className="animate-aurora absolute -left-1/4 -top-1/3 h-[42rem] w-[42rem] rounded-full opacity-70 blur-3xl"
+        className="absolute -left-1/4 -top-1/3 h-[42rem] w-[42rem] rounded-full opacity-[0.10] blur-3xl"
         style={{
           x: shiftX,
           y: shiftY,
@@ -38,11 +38,11 @@ export function Aurora({ className }: { className?: string }) {
         }}
       />
       <motion.div
-        className="animate-aurora absolute -right-1/4 top-0 h-[36rem] w-[36rem] rounded-full opacity-60 blur-3xl"
+        className="absolute -right-1/4 top-0 h-[36rem] w-[36rem] rounded-full opacity-[0.07] blur-3xl"
         style={{ x: shiftX2, y: shiftY2, animationDelay: "-8s", background: "radial-gradient(circle, var(--gradient-via), transparent 65%)" }}
       />
       <motion.div
-        className="animate-aurora absolute bottom-[-10rem] left-1/3 h-[34rem] w-[34rem] rounded-full opacity-50 blur-3xl"
+        className="absolute bottom-[-10rem] left-1/3 h-[34rem] w-[34rem] rounded-full opacity-[0.05] blur-3xl"
         style={{ x: shiftX, y: shiftY2, animationDelay: "-14s", background: "radial-gradient(circle, var(--gradient-to), transparent 65%)" }}
       />
       <div

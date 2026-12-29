@@ -86,14 +86,6 @@ export const analytics = asyncHandler(async (req, res) => {
   } });
 });
 
-function getPreviousFullWeek(date = new Date()) {
-  const current = getWeekBounds(date).start;
-  const start = new Date(current);
-  start.setUTCDate(start.getUTCDate() - 7);
-  const end = new Date(current);
-  return { start, end };
-}
-
 export const listReports = asyncHandler(async (req, res) => {
   const reports = await WeeklyReport.find({ user: req.user._id }).sort({ weekStart: -1 }).limit(16).lean();
   res.json({ success: true, data: { reports } });
@@ -102,7 +94,7 @@ export const listReports = asyncHandler(async (req, res) => {
 export const generateReport = asyncHandler(async (req, res) => {
   const parsed = req.body.weekStart ? new Date(req.body.weekStart) : null;
   if (req.body.weekStart && Number.isNaN(parsed.getTime())) throw ApiError.badRequest("Choose a valid report week.");
-  let bounds = parsed ? getWeekBounds(parsed) : getPreviousFullWeek();
+  let bounds = parsed ? getWeekBounds(parsed) : getWeekBounds();
   const metrics = await getWeeklyMetrics(req.user._id, bounds.start, bounds.end);
   let narrative = `You completed ${metrics.tasksCompleted} tasks (${metrics.completionRate}% of tracked tasks), logged ${Math.round(metrics.focusMinutes / 60 * 10) / 10} focus hours, and recorded ${metrics.moodEntries} mood check-ins. ${metrics.overdueTasks} tasks due during the week remained incomplete.`;
   if (process.env.GROQ_API_KEY) {

@@ -1,3 +1,4 @@
+import { ClassroomActionCenter } from "@/components/dashboard/ClassroomActionCenter";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { formatDistanceToNow, format } from "date-fns";
@@ -50,7 +51,7 @@ export function ClassroomPage() {
   const assignmentsByCourse = useMemo(() => {
     const map = new Map<string, Task[]>();
     for (const task of assignments || []) {
-      const key = task.classroomCourseName || "Other";
+      const key = task.classroomCourseId || task.classroomCourseName || "Other";
       map.set(key, [...(map.get(key) || []), task]);
     }
     return map;
@@ -90,7 +91,7 @@ export function ClassroomPage() {
             </div>
           ) : !status.connected ? (
             <div className="flex flex-col items-center gap-3 py-8 text-center">
-              <GraduationCap className="h-10 w-10 text-primary" />
+              <GraduationCap className="h-10 w-10 text-primary-text" />
               <p className="font-medium">Connect your Google account</p>
               <p className="max-w-sm text-sm text-muted-foreground">
                 We'll import your courses and assignments, track whether you've actually turned each one in on
@@ -108,17 +109,17 @@ export function ClassroomPage() {
                   label="Last synced"
                   value={status.lastSyncedAt ? formatDistanceToNow(new Date(status.lastSyncedAt), { addSuffix: true }) : "Never"}
                 />
-                <Stat label="Auto-sync" value="Every 30 min" />
+                <Stat label="Auto-sync" value={status.autoSyncLabel || "Every 30 min"} />
                 <Stat label="Status" value={status.status} />
               </div>
               {status.lastSyncError && (
-                <p className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{status.lastSyncError}</p>
+                <p className="rounded-lg bg-destructive/10 p-3 text-sm text-danger-foreground">{status.lastSyncError}</p>
               )}
               <div className="flex gap-2">
                 <Button onClick={() => sync.mutate()} disabled={sync.isPending}>
                   <RefreshCw className={sync.isPending ? "h-4 w-4 animate-spin" : "h-4 w-4"} /> Refresh sync
                 </Button>
-                <Button variant="outline" className="text-destructive hover:text-destructive" onClick={() => setDisconnectOpen(true)}>
+                <Button variant="outline" className="text-danger-foreground hover:text-danger-foreground" onClick={() => setDisconnectOpen(true)}>
                   <Unplug className="h-4 w-4" /> Disconnect
                 </Button>
               </div>
@@ -126,6 +127,8 @@ export function ClassroomPage() {
           )}
         </CardContent>
       </Card>
+
+      {status?.connected && <ClassroomActionCenter />}
 
       {status?.connected && (
         <div className="space-y-5">
@@ -139,7 +142,7 @@ export function ClassroomPage() {
             </Card>
           ) : (
             (courses || []).map((course) => {
-              const courseTasks = assignmentsByCourse.get(course.name) || [];
+              const courseTasks = assignmentsByCourse.get(course.classroomCourseId) || assignmentsByCourse.get(course.name) || [];
               const done = courseTasks.filter((t) => t.status === "done").length;
               const progress = courseTasks.length ? Math.round((done / courseTasks.length) * 100) : 0;
 
@@ -147,7 +150,7 @@ export function ClassroomPage() {
                 <Card key={course._id}>
                   <CardHeader className="flex-row items-start justify-between gap-3 space-y-0">
                     <div className="flex items-start gap-3">
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary-text">
                         <BookOpen className="h-5 w-5" />
                       </span>
                       <div>
@@ -168,7 +171,7 @@ export function ClassroomPage() {
                       <div className="flex items-center gap-3">
                         <Progress value={progress} className="flex-1" />
                         <span className="shrink-0 text-xs font-medium text-muted-foreground">
-                          {done}/{courseTasks.length} done
+                          {done}/{courseTasks.length} locally done
                         </span>
                       </div>
                     )}
@@ -186,6 +189,7 @@ export function ClassroomPage() {
                             )}
                           >
                             <Checkbox
+                              aria-label={`Mark local preparation complete for ${task.title}`}
                               checked={task.status === "done"}
                               onCheckedChange={() => toggleComplete.mutate(task._id)}
                             />

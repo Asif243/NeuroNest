@@ -97,7 +97,7 @@ function lookup(hostname, options, callback) {
   options ||= {};
 
   // The DoH request itself must use the OS resolver to avoid recursing through this fallback.
-  if (hostname === dnsOverHttpsHost || net.isIP(hostname)) {
+  if (hostname === dnsOverHttpsHost || net.isIP(hostname) || hostname === "localhost" || hostname.endsWith(".localhost") || hostname.endsWith(".local") || !hostname.includes(".")) {
     return systemLookup(hostname, options, callback);
   }
 

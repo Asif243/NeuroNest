@@ -36,7 +36,7 @@ function SidebarContent({ collapsed }: { collapsed: boolean }) {
                     className={({ isActive }) =>
                       cn(
                         "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
-                        isActive ? "text-primary-foreground" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                        isActive ? "text-primary-text" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                         collapsed && "justify-center px-0"
                       )
                     }
@@ -46,21 +46,12 @@ function SidebarContent({ collapsed }: { collapsed: boolean }) {
                         {isActive && (
                           <motion.span
                             layoutId={collapsed ? "sidebar-active-pill-collapsed" : "sidebar-active-pill"}
-                            className="absolute inset-0 rounded-xl bg-gradient-brand shadow-md shadow-primary/25"
+                            className="absolute inset-0 rounded-xl border-l-2 border-primary bg-indigo-surface"
                             transition={{ type: "spring", stiffness: 380, damping: 32 }}
                           />
                         )}
                         <item.icon className="relative z-10 h-[18px] w-[18px] shrink-0" />
                         {!collapsed && <span className="relative z-10 flex-1 truncate">{item.label}</span>}
-                        {!collapsed && !item.functional && (
-                          <span
-                            className={cn(
-                              "relative z-10 h-1.5 w-1.5 shrink-0 rounded-full",
-                              isActive ? "bg-primary-foreground/70" : "bg-warning"
-                            )}
-                            title="Coming soon"
-                          />
-                        )}
                       </>
                     )}
                   </NavLink>
@@ -107,7 +98,7 @@ export function MobileSidebar() {
       {open && (
         <>
           <motion.div
-            className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
+            className="fixed inset-0 z-40 bg-overlay/55 backdrop-blur-sm lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

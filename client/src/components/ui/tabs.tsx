@@ -17,7 +17,7 @@ function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPr
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "inline-flex items-center justify-center rounded-lg px-3.5 py-1.5 text-sm font-medium transition-all data-[state=active]:bg-gradient-brand data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm text-muted-foreground data-[state=active]:shadow-primary/25",
+        "inline-flex items-center justify-center rounded-lg px-3.5 py-1.5 text-sm font-medium transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm text-muted-foreground data-[state=active]:shadow-primary/25",
         className
       )}
       {...props}

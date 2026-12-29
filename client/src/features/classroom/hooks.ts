@@ -33,6 +33,8 @@ export function useSyncClassroom() {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["classroom"] });
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["workload-rescue"] });
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
       toast.success(`Synced ${data.courseCount} course(s), ${data.assignmentCount} assignment(s)`);
     },
     onError: (err) => toast.error(getApiErrorMessage(err, "Sync failed")),

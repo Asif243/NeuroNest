@@ -147,7 +147,7 @@ export function StudentsTable() {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="text-destructive hover:text-destructive"
+                      className="text-danger-foreground hover:text-danger-foreground"
                       onClick={() => setDeactivating(student)}
                     >
                       <ShieldOff className="h-3.5 w-3.5" /> Deactivate

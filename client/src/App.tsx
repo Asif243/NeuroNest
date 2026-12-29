@@ -44,6 +44,7 @@ const MoodTrackerPage = lazyPage(() => import("@/pages/wellness/MoodTrackerPage"
 const StressTrackerPage = lazyPage(() => import("@/pages/wellness/StressTrackerPage"), "StressTrackerPage");
 const AIWellnessPage = lazyPage(() => import("@/pages/wellness/AIWellnessPage"), "AIWellnessPage");
 const ChatbotPage = lazyPage(() => import("@/pages/wellness/ChatbotPage"), "ChatbotPage");
+const CodingLabPage = lazyPage(() => import("@/pages/wellness/CodingLabPage"), "CodingLabPage");
 const StudyRecommendationsPage = lazyPage(
   () => import("@/pages/wellness/StudyRecommendationsPage"),
   "StudyRecommendationsPage"
@@ -76,12 +77,12 @@ export default function App() {
           <Route element={<AuthLayout />}>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
-            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-            <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
           </Route>
         </Route>
 
         <Route element={<AuthLayout />}>
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
           <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
         </Route>
         <Route path="/auth/google/callback" element={<GoogleCallbackPage />} />
@@ -102,6 +103,7 @@ export default function App() {
             <Route path="/stress-tracker" element={<StressTrackerPage />} />
             <Route path="/ai-wellness" element={<AIWellnessPage />} />
             <Route path="/chatbot" element={<ChatbotPage />} />
+            <Route path="/coding-lab" element={<CodingLabPage />} />
             <Route path="/study-recommendations" element={<StudyRecommendationsPage />} />
 
             <Route path="/pomodoro" element={<PomodoroPage />} />

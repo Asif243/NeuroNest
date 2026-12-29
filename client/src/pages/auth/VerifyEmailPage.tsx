@@ -40,7 +40,7 @@ export function VerifyEmailPage() {
   if (status === "verifying") {
     return (
       <div className="flex flex-col items-center py-6 text-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <Loader2 className="h-8 w-8 animate-spin text-primary-text" />
         <p className="mt-4 text-sm text-muted-foreground">Verifying your email...</p>
       </div>
     );
@@ -49,7 +49,7 @@ export function VerifyEmailPage() {
   if (status === "success") {
     return (
       <div className="text-center">
-        <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-gradient-brand shadow-lg shadow-primary/25">
+        <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-primary shadow-sm">
           <CheckCircle2 className="h-6 w-6 text-primary-foreground" />
         </div>
         <h1 className="font-serif text-2xl font-medium">Email verified</h1>
@@ -64,13 +64,13 @@ export function VerifyEmailPage() {
   return (
     <div className="text-center">
       <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-destructive/15">
-        <XCircle className="h-6 w-6 text-destructive" />
+        <XCircle className="h-6 w-6 text-danger-foreground" />
       </div>
       <h1 className="font-serif text-2xl font-medium">Link expired</h1>
       <p className="mt-2 text-sm text-muted-foreground">{errorMessage}</p>
 
       {resend.isSuccess ? (
-        <p className="mt-6 text-sm text-success">If that account exists, a new link is on its way.</p>
+        <p className="mt-6 text-sm text-success-foreground">If that account exists, a new link is on its way.</p>
       ) : (
         <form onSubmit={handleSubmit((v) => resend.mutate(v))} className="mt-6 space-y-3 text-left">
           <Label htmlFor="email">Email</Label>
@@ -78,7 +78,7 @@ export function VerifyEmailPage() {
             <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input id="email" type="email" placeholder="you@university.edu" className="pl-10" {...register("email")} />
           </div>
-          {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
+          {errors.email && <p className="text-xs text-danger-foreground">{errors.email.message}</p>}
           <Button type="submit" className="w-full" disabled={resend.isPending}>
             {resend.isPending ? "Sending..." : "Resend verification email"}
           </Button>

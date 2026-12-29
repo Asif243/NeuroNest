@@ -17,6 +17,7 @@ export interface TaskInput {
   priority?: TaskPriority;
   dueDate?: string | null;
   status?: TaskStatus;
+  estimatedMinutes?: number | null;
 }
 
 export async function listTasks(filters: TaskFilters = {}) {

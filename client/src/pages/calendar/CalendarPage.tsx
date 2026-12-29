@@ -109,7 +109,7 @@ export function CalendarPage() {
                     isToday(day) && "ring-1 ring-primary/40"
                   )}
                 >
-                  <span className={cn("font-medium", isToday(day) && "text-primary")}>{format(day, "d")}</span>
+                  <span className={cn("font-medium", isToday(day) && "text-primary-text")}>{format(day, "d")}</span>
                   {dayTasks.slice(0, 2).map((t) => (
                     <span key={t._id} className="w-full truncate rounded bg-muted px-1.5 py-0.5 text-[10px]">
                       {t.title}

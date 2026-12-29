@@ -31,7 +31,7 @@ export const getTask = asyncHandler(async (req, res) => {
 });
 
 export const createTask = asyncHandler(async (req, res) => {
-  const { title, description, subject, priority, dueDate, status } = req.body;
+  const { title, description, subject, priority, dueDate, status, estimatedMinutes } = req.body;
   const task = await Task.create({
     user: req.user._id,
     title,
@@ -40,6 +40,8 @@ export const createTask = asyncHandler(async (req, res) => {
     priority,
     dueDate: dueDate || null,
     status,
+    estimatedMinutes: estimatedMinutes ?? null,
+    completedAt: status === "done" ? new Date() : null,
   });
   res.status(201).json({ success: true, data: { task } });
 });
@@ -48,7 +50,7 @@ export const updateTask = asyncHandler(async (req, res) => {
   const task = await Task.findOne({ _id: req.params.id, user: req.user._id });
   if (!task) throw ApiError.notFound("Task not found");
 
-  const allowed = ["title", "description", "subject", "priority", "dueDate", "status"];
+  const allowed = ["title", "description", "subject", "priority", "dueDate", "status", "estimatedMinutes"];
   for (const field of allowed) {
     if (req.body[field] !== undefined) task[field] = req.body[field];
   }

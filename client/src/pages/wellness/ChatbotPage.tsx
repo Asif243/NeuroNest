@@ -58,10 +58,10 @@ export function ChatbotPage() {
         <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto p-5 sm:p-7" aria-live="polite">
           {messages.map((message, index) => (
             <div key={`${index}-${message.role}`} className={cn("flex gap-3", message.role === "user" && "flex-row-reverse")}>
-              <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full", message.role === "assistant" ? "bg-primary/15 text-primary" : "bg-secondary text-secondary-foreground")}>
+              <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full", message.role === "assistant" ? "bg-primary/15 text-primary-text" : "bg-secondary text-secondary-foreground")}>
                 {message.role === "assistant" ? <Bot className="h-4 w-4" /> : <UserRound className="h-4 w-4" />}
               </span>
-              <div className={cn("max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-6 sm:max-w-[75%]", message.role === "user" ? "bg-gradient-brand text-primary-foreground" : "glass")}>
+              <div className={cn("max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-6 sm:max-w-[75%]", message.role === "user" ? "bg-primary text-primary-foreground" : "border border-border bg-surface-secondary text-body")}>
                 {message.content}
               </div>
             </div>
@@ -72,7 +72,7 @@ export function ChatbotPage() {
           <div className="mb-3 flex flex-wrap gap-2">
             {PROMPTS.map((prompt) => (
               <button key={prompt} type="button" disabled={sending} onClick={() => void sendMessage(prompt)} className="flex items-center gap-1.5 rounded-full glass px-3 py-1.5 text-xs hover:bg-muted/50 disabled:opacity-50">
-                <Sparkles className="h-3 w-3 text-primary" /> {prompt}
+                <Sparkles className="h-3 w-3 text-primary-text" /> {prompt}
               </button>
             ))}
           </div>

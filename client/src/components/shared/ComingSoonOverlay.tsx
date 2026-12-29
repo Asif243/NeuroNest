@@ -10,7 +10,7 @@ export function ComingSoonOverlay() {
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-overlay/65 backdrop-blur-sm p-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -32,7 +32,7 @@ export function ComingSoonOverlay() {
             </button>
 
             <motion.div
-              className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-2xl bg-gradient-brand shadow-lg shadow-primary/30"
+              className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-2xl bg-primary shadow-sm"
               animate={{ y: [0, -8, 0] }}
               transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
             >
@@ -44,7 +44,7 @@ export function ComingSoonOverlay() {
               {description || "This feature is still in development. We're polishing the experience before it ships."}
             </p>
             {eta && (
-              <p className="mt-3 text-xs font-medium uppercase tracking-wide text-primary">Expected: {eta}</p>
+              <p className="mt-3 text-xs font-medium uppercase tracking-wide text-primary-text">Expected: {eta}</p>
             )}
 
             <Button className="mt-6 w-full" onClick={close}>

@@ -30,9 +30,9 @@ function AdminStat({
         <div
           className={cn(
             "grid h-10 w-10 shrink-0 place-items-center rounded-md",
-            accent === "primary" && "bg-primary/15 text-primary",
-            accent === "success" && "bg-success/15 text-success",
-            accent === "destructive" && "bg-destructive/15 text-destructive",
+            accent === "primary" && "bg-primary/15 text-primary-text",
+            accent === "success" && "bg-success/15 text-success-foreground",
+            accent === "destructive" && "bg-destructive/15 text-danger-foreground",
             accent === "secondary" && "bg-secondary/20 text-secondary-foreground"
           )}
         >
@@ -61,7 +61,7 @@ export function AdminPage() {
         className="flex items-center justify-between"
       >
         <div className="flex items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-md bg-gradient-brand shadow-lg shadow-primary/25">
+          <span className="grid h-10 w-10 place-items-center rounded-md bg-primary shadow-sm">
             <ShieldCheck className="h-5 w-5 text-primary-foreground" />
           </span>
           <div>
@@ -82,7 +82,7 @@ export function AdminPage() {
       <StudentsTable />
 
       <section className="space-y-4">
-        <div className="flex items-center gap-2"><MessageSquareHeart className="h-5 w-5 text-primary" /><h2 className="text-lg font-semibold">Student feedback</h2></div>
+        <div className="flex items-center gap-2"><MessageSquareHeart className="h-5 w-5 text-primary-text" /><h2 className="text-lg font-semibold">Student feedback</h2></div>
         {!feedback?.length ? <p className="text-sm text-muted-foreground">No feedback submissions yet.</p> : feedback.map((item) => <Card key={item._id}><CardContent className="space-y-2 pt-5"><div className="flex flex-wrap items-center justify-between gap-2"><div className="text-sm font-medium">{item.category} {item.rating ? `· ${item.rating}/5` : ""}</div><span className="text-xs text-muted-foreground">{item.user?.name || "Student"} · {new Date(item.createdAt).toLocaleDateString()} · {item.status}</span></div><p className="whitespace-pre-wrap text-sm">{item.message}</p></CardContent></Card>)}
       </section>
     </div>

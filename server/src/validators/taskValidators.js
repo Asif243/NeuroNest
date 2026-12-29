@@ -6,6 +6,7 @@ export const createTaskValidator = [
   body("subject").optional().trim().isLength({ max: 80 }),
   body("priority").optional().isIn(["low", "medium", "high"]),
   body("dueDate").optional({ nullable: true }).isISO8601().withMessage("dueDate must be a valid date"),
+  body("estimatedMinutes").optional({ nullable: true }).isInt({ min: 15, max: 14400 }).withMessage("Estimated effort must be 15 to 14400 minutes"),
   body("status").optional().isIn(["todo", "in-progress", "done"]),
 ];
 
@@ -15,6 +16,7 @@ export const updateTaskValidator = [
   body("subject").optional().trim().isLength({ max: 80 }),
   body("priority").optional().isIn(["low", "medium", "high"]),
   body("dueDate").optional({ nullable: true }).isISO8601(),
+  body("estimatedMinutes").optional({ nullable: true }).isInt({ min: 15, max: 14400 }).withMessage("Estimated effort must be 15 to 14400 minutes"),
   body("status").optional().isIn(["todo", "in-progress", "done"]),
 ];
 

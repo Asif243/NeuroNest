@@ -8,12 +8,18 @@ import {
   loginValidator,
   emailOnlyValidator,
   resetPasswordValidator,
-  directResetPasswordValidator,
   verifyEmailValidator,
   changePasswordValidator,
 } from "../validators/authValidators.js";
 
+import * as recoverySecurity from "../controllers/recoverySecurityController.js";
+
 const router = Router();
+router.use((_req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
+router.get("/recovery-security", authenticate, recoverySecurity.recoverySecurityStatus);
+router.post("/recovery-security/setup", authenticate, authLimiter, recoverySecurity.setupRecoverySecurity);
+router.post("/recovery-security/enable", authenticate, authLimiter, recoverySecurity.enableRecoverySecurity);
+router.post("/recovery-security/disable", authenticate, authLimiter, recoverySecurity.disableRecoverySecurity);
 
 router.post("/register", authLimiter, registerValidator, validateRequest, authController.register);
 router.post("/login", authLimiter, loginValidator, validateRequest, authController.login);
@@ -35,14 +41,6 @@ router.post("/resend-verification", authLimiter, emailOnlyValidator, validateReq
 
 router.post("/forgot-password", authLimiter, emailOnlyValidator, validateRequest, authController.forgotPassword);
 router.post("/reset-password/:token", authLimiter, resetPasswordValidator, validateRequest, authController.resetPassword);
-router.post(
-  "/reset-password-direct",
-  authLimiter,
-  directResetPasswordValidator,
-  validateRequest,
-  authController.resetPasswordDirect
-);
-
 router.get("/google", authController.googleAuth);
 router.get("/google/callback", authController.googleCallback);
 

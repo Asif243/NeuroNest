@@ -92,6 +92,45 @@ export const chatHistory = asyncHandler(async (req, res) => {
   res.json({ success: true, data: { messages: messages.reverse().map(({ role, content, createdAt }) => ({ role, content, createdAt })) } });
 });
 
+const TECHNICAL_TERMS = /\b(computer|computing|programming|software|coding|code|developer|data structure|algorithm|database|web|app|artificial intelligence|machine learning|cyber|network|systems|engineering|robotics|informatics|information technology|python|java|javascript|C\+\+|C#|SQL|HTML|CSS)\b/i;
+
+export const codingWorkspace = asyncHandler(async (req, res) => {
+  const courses = await Course.find({ user: req.user._id }).sort({ name: 1 }).lean();
+  const technical = courses.filter((course) => TECHNICAL_TERMS.test(`${course.name} ${course.section}`));
+  const courseIds = technical.map((course) => course.classroomCourseId);
+  const assignments = courseIds.length
+    ? await Task.find({ user: req.user._id, source: "classroom", classroomCourseId: { $in: courseIds } }).sort({ dueDate: 1, updatedAt: -1 }).limit(100).select("title description subject dueDate status classroomCourseId classroomCourseName classroomLink classroomSubmissionState").lean()
+    : [];
+  res.json({ success: true, data: { connected: courses.length > 0, courses: technical.map(({ classroomCourseId, name, section }) => ({ id: classroomCourseId, name, section })), assignments } });
+});
+
+export const codingCoach = asyncHandler(async (req, res) => {
+  const { courseId, assignmentId, mode = "coach", messages } = req.body;
+  if (!["coach", "debug", "quiz"].includes(mode)) throw ApiError.badRequest("Choose coach, debug, or quiz mode.");
+  const course = await Course.findOne({ user: req.user._id, classroomCourseId: courseId }).lean();
+  if (!course || !TECHNICAL_TERMS.test(`${course.name} ${course.section}`)) throw ApiError.notFound("Choose a synced technical course from your account.");
+  const assignments = await Task.find({ user: req.user._id, source: "classroom", classroomCourseId: courseId }).sort({ dueDate: 1 }).limit(40).select("title description dueDate status classroomLink classroomSubmissionState").lean();
+  if (assignmentId && !assignments.some((item) => String(item._id) === String(assignmentId))) throw ApiError.notFound("That assignment is not part of your synced course.");
+  const selected = assignmentId ? assignments.filter((item) => String(item._id) === String(assignmentId)) : assignments;
+  if (mode === "quiz" && !selected.length) throw ApiError.badRequest("Sync or select an assignment before creating a quiz.");
+  if (!Array.isArray(messages) || !messages.length || messages.length > 12) throw ApiError.badRequest("Send between 1 and 12 chat messages.");
+  const safeMessages = messages.map((message) => {
+    if (!message || !["user", "assistant"].includes(message.role) || typeof message.content !== "string") throw ApiError.badRequest("Chat messages must contain a role and text.");
+    return { role: message.role, content: message.content.trim().slice(0, 4000) };
+  });
+  const modeInstructions = {
+    coach: "Act as a Socratic coding tutor. Help the learner understand the assignment, clarify concepts, and build a solution in small steps. Ask one useful question when it would help. Do not deliver a complete ready-to-submit graded solution; offer hints, pseudocode, and focused examples.",
+    debug: "Act as a debugging workbench. Inspect student-provided code and errors, identify the most likely cause with evidence, suggest the smallest useful change, then give a concrete test. Never say you executed code.",
+    quiz: "Create an interactive 5-question quiz based only on the supplied course assignments. Start with question 1 and four options (A-D), then wait for the student's answer. Ask one question per turn. After each answer, explain briefly and continue. Do not reveal the answer in the same turn as the question.",
+  };
+  const coursework = (mode === "quiz" ? selected.slice(0, 10) : selected.slice(0, 8)).map((item) => ({ title: item.title, brief: item.description.slice(0, 1800), due: item.dueDate, status: item.status }));
+  const answer = await groqChat([
+    { role: "system", content: `You are NeuroNest Coding Lab, a learning-first coding harness for university students. ${modeInstructions[mode]} Ground assignment-specific help in this student's synced Classroom context. Say when the brief lacks details; never invent requirements, fabricate file contents, or claim code was run. Keep the student in control and protect private course information.\nCourse: ${course.name}\nSelected assignment context: ${JSON.stringify(coursework)}` },
+    ...safeMessages,
+  ], { maxTokens: mode === "quiz" ? 650 : 900, temperature: mode === "quiz" ? 0.35 : 0.45 });
+  res.json({ success: true, data: { message: answer } });
+});
+
 function timeLabel(totalMinutes) {
   const hour = Math.floor(totalMinutes / 60) % 24;
   const minute = totalMinutes % 60;
@@ -106,10 +145,11 @@ export const generatePlan = asyncHandler(async (req, res) => {
   const priorities = Array.isArray(req.body.prioritySubjects)
     ? [...new Set(req.body.prioritySubjects.filter((value) => typeof value === "string").map((value) => value.trim().slice(0, 80)).filter(Boolean))].slice(0, 12)
     : [];
+  if (priorities.length !== 1) throw ApiError.badRequest("Select exactly one course for this study plan.");
   const notes = typeof req.body.notes === "string" ? req.body.notes.trim().slice(0, 1000) : "";
   const now = new Date();
   const { start: weekStart } = getWeekBounds(now);
-  const tasks = await Task.find({ user: req.user._id, status: { $ne: "done" } }).sort({ dueDate: 1 }).limit(100).lean();
+  const tasks = await Task.find({ user: req.user._id, status: { $ne: "done" }, subject: priorities[0] }).sort({ dueDate: 1 }).lean();
   const priorityRank = { high: 0, medium: 1, low: 2 };
   tasks.sort((a, b) => {
     const subjectDifference = Number(priorities.includes(b.subject)) - Number(priorities.includes(a.subject));
@@ -123,21 +163,28 @@ export const generatePlan = asyncHandler(async (req, res) => {
   const blocks = [];
   const previousPlan = await StudyPlan.findOne({ user: req.user._id }).sort({ createdAt: -1 }).lean();
   for (const oldBlock of previousPlan?.blocks || []) {
-    if (!oldBlock.locked) continue;
+    if (!oldBlock.locked || oldBlock.subject !== priorities[0] || !tasks.some((task) => String(task._id) === String(oldBlock.task))) continue;
     const day = Math.floor((new Date(oldBlock.date).setUTCHours(0, 0, 0, 0) - weekStart.getTime()) / 86400000);
-    if (day < 0 || day > 6) continue;
+    if (day < 0 || day > 6 || new Date(oldBlock.date).toISOString().slice(0, 10) < now.toISOString().slice(0, 10)) continue;
     blocks.push({ date: oldBlock.date, startTime: oldBlock.startTime, endTime: oldBlock.endTime, task: oldBlock.task, taskTitle: oldBlock.taskTitle, subject: oldBlock.subject, minutes: oldBlock.minutes, locked: true });
     dayCapacity[day] = Math.max(0, dayCapacity[day] - oldBlock.minutes);
   }
+  const todayIndex = Math.floor((Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - weekStart.getTime()) / 86400000);
   for (const task of tasks) {
     const dueDay = task.dueDate ? Math.floor((new Date(task.dueDate).getTime() - weekStart.getTime()) / 86400000) : 6;
-    const lastDay = Math.min(6, Math.max(0, dueDay));
-    let remaining = task.priority === "high" ? 120 : task.priority === "medium" ? 90 : 60;
-    for (let day = 0; day <= lastDay && remaining > 0; day += 1) {
+    const lastDay = Math.min(6, Math.max(todayIndex, dueDay));
+    let remaining = Math.max(0, (task.priority === "high" ? 120 : task.priority === "medium" ? 90 : 60) - blocks.filter((block) => String(block.task) === String(task._id)).reduce((sum, block) => sum + block.minutes, 0));
+    for (let day = todayIndex; day <= lastDay && remaining > 0; day += 1) {
       while (dayCapacity[day] >= 30 && remaining > 0) {
         const minutes = Math.min(60, remaining, dayCapacity[day]);
-        const dayBlocks = blocks.filter((block) => new Date(block.date).toDateString() === new Date(weekStart.getTime() + day * 86400000).toDateString()).length;
-        const startMinutes = 9 * 60 + dayBlocks * 75;
+        const occupied = blocks.filter((block) => new Date(block.date).toISOString().slice(0, 10) === new Date(weekStart.getTime() + day * 86400000).toISOString().slice(0, 10));
+        let startMinutes = day === todayIndex ? Math.max(9 * 60, now.getUTCHours() * 60 + now.getUTCMinutes() + 5) : 9 * 60;
+        for (const block of occupied.sort((a, b) => a.startTime.localeCompare(b.startTime))) {
+          const [hour, minute] = block.startTime.split(":").map(Number);
+          const from = hour * 60 + minute;
+          if (startMinutes < from + block.minutes + 15 && startMinutes + minutes + 15 > from) startMinutes = from + block.minutes + 15;
+        }
+        if (startMinutes + minutes > 24 * 60) break;
         blocks.push({
           date: new Date(weekStart.getTime() + day * 86400000),
           startTime: timeLabel(startMinutes),
@@ -155,7 +202,7 @@ export const generatePlan = asyncHandler(async (req, res) => {
   }
 
   let summary = tasks.length
-    ? `This week, focus first on ${tasks.slice(0, 3).map((task) => task.title).join(", ")}. Blocks are placed before each task’s deadline and spread across your available hours.`
+    ? `This week, focus first on ${tasks.slice(0, 3).map((task) => task.title).join(", ")}. Estimated blocks use your remaining availability. Overdue work needs a revised deadline.`
     : "You have no open tasks to schedule this week. Add tasks with due dates to get a tailored study plan.";
   if (process.env.GROQ_API_KEY && tasks.length) {
     try {
@@ -201,6 +248,7 @@ export const updatePlanBlock = asyncHandler(async (req, res) => {
     block.minutes = minutes;
   }
   if (taskTitle !== undefined) block.taskTitle = String(taskTitle).trim().slice(0, 200);
+  if (subject !== undefined && !plan.prioritySubjects.includes(String(subject).trim())) throw ApiError.badRequest("Blocks must stay within the selected course.");
   if (subject !== undefined) block.subject = String(subject).trim().slice(0, 80);
   if (locked !== undefined) block.locked = Boolean(locked);
   if (startTime !== undefined || minutes !== undefined) {
@@ -250,12 +298,20 @@ export const rateWellnessRecommendation = asyncHandler(async (req, res) => {
 
 export const studyRecommendations = asyncHandler(async (req, res) => {
   const context = await getStudentContext(req.user._id);
+  let selectedCourse = null;
+  if (req.body.courseId) {
+    selectedCourse = await Course.findOne({ _id: req.body.courseId, user: req.user._id }).lean();
+    if (!selectedCourse) throw ApiError.notFound("Selected course not found.");
+  }
+  const selectedTasks = context.tasks.filter((task) => task.status !== "done" && (!selectedCourse || task.subject === selectedCourse.name));
+  const selectedFocus = context.focusSessions.filter((session) => !selectedCourse || session.subject === selectedCourse.name);
   const answer = await groqChat([
-    { role: "system", content: "Suggest four evidence-informed, practical study strategies based only on the supplied courses and workload. Return JSON array entries with title, subject, reason, and minutes. Do not invent links, books, or course facts." },
-    { role: "user", content: JSON.stringify({ openTasks: context.tasks.filter((task) => task.status !== "done").slice(0, 25), goals: context.goals, recentFocus: context.focusSessions.slice(0, 20) }) },
+    { role: "system", content: "Suggest four evidence-informed, practical study strategies based only on the supplied course and workload. When selectedCourse is supplied, every entry must use its exact name as subject and must never mention other courses. Return JSON array entries with title, subject, reason, and minutes. Do not invent links, books, or course facts." },
+    { role: "user", content: JSON.stringify({ selectedCourse: selectedCourse?.name || null, openTasks: selectedTasks.slice(0, 25), goals: selectedCourse ? [] : context.goals, recentFocus: selectedFocus.slice(0, 20) }) },
   ], { maxTokens: 650, temperature: 0.45 });
   let recommendations;
   try { recommendations = JSON.parse(answer.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "")); } catch { recommendations = answer.split(/\n+/).filter(Boolean).slice(0, 8).map((text) => ({ title: text.replace(/^[-*\d.)\s]+/, ""), subject: "Study skills", reason: "Personalized to your current workload", minutes: 20 })); }
   if (!Array.isArray(recommendations)) recommendations = [];
+  if (selectedCourse) recommendations = recommendations.filter((item) => item && item.subject === selectedCourse.name);
   res.json({ success: true, data: { recommendations } });
 });

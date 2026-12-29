@@ -1,3 +1,4 @@
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
@@ -31,7 +32,7 @@ export function PublicNavbar() {
               className={({ isActive }) =>
                 cn(
                   "rounded-lg px-3.5 py-2 text-sm font-medium transition-colors",
-                  isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
+                  isActive ? "text-primary-text" : "text-muted-foreground hover:text-foreground"
                 )
               }
             >
@@ -49,6 +50,7 @@ export function PublicNavbar() {
           </Button>
         </div>
 
+        <ThemeToggle />
         <button className="p-2 md:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
           <Menu className="h-5 w-5" />
         </button>

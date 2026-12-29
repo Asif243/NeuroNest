@@ -26,11 +26,11 @@ export function AIPlannerPage() {
     let mounted = true;
     Promise.all([advancedApi.latestPlan(), listTasks()]).then(([latest, taskList]) => {
       if (!mounted) return;
-      setPlan(latest);
+      setPlan(latest?.prioritySubjects.length === 1 ? latest : null);
       setTasks(taskList);
       if (latest) {
         setAvailableHours(latest.availableHours);
-        setPrioritySubjects(latest.prioritySubjects?.join(", ") || "");
+        setPrioritySubjects(latest.prioritySubjects?.length === 1 ? latest.prioritySubjects[0] : "");
       }
     }).catch(() => toast.error("Could not load your planning data.")).finally(() => mounted && setLoading(false));
     return () => { mounted = false; };
@@ -45,9 +45,10 @@ export function AIPlannerPage() {
   }), [plan]);
 
   const generate = async () => {
+    if (!prioritySubjects || !subjects.includes(prioritySubjects)) { toast.error("Choose one course first."); return; }
     setGenerating(true);
     try {
-      const next = await advancedApi.generatePlan({ availableHours, prioritySubjects: prioritySubjects.split(",").map((item) => item.trim()).filter(Boolean), notes });
+      const next = await advancedApi.generatePlan({ availableHours, prioritySubjects: [prioritySubjects], notes });
       setPlan(next);
       toast.success("Your study plan is ready");
     } catch (error) {
@@ -70,10 +71,10 @@ export function AIPlannerPage() {
     <div className="space-y-6">
       <FeaturePageHeader icon={Wand2} title="AI Study Planner" description="Turn your open tasks and deadlines into an adjustable weekly study plan." />
       <Card>
-        <CardHeader><CardTitle className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary" />Plan your week</CardTitle><CardDescription>Tasks are scheduled ahead of their deadlines, with higher-priority and selected subjects placed first.</CardDescription></CardHeader>
+        <CardHeader><CardTitle className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary-text" />Plan your week</CardTitle><CardDescription>Tasks are scheduled ahead of their deadlines, with only the selected course included. Times are shown in UTC.</CardDescription></CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-[150px_1fr]">
           <div className="space-y-2"><Label htmlFor="daily-hours">Hours available daily</Label><Input id="daily-hours" type="number" min={1} max={12} value={availableHours} onChange={(event) => setAvailableHours(Number(event.target.value))} /></div>
-          <div className="space-y-2"><Label htmlFor="priority-subjects">Priority subjects</Label><Input id="priority-subjects" list="subjects" placeholder="e.g. Data Structures, Research" value={prioritySubjects} onChange={(event) => setPrioritySubjects(event.target.value)} /><datalist id="subjects">{subjects.map((subject) => <option key={subject} value={subject} />)}</datalist></div>
+          <div className="space-y-2"><Label htmlFor="priority-subjects">Selected course</Label><select id="priority-subjects" className="h-10 w-full rounded-md border bg-background px-3 text-sm" value={prioritySubjects} onChange={(event) => { setPrioritySubjects(event.target.value); setPlan(null); }}><option value="">Choose a course</option>{subjects.map((subject) => <option key={subject} value={subject}>{subject}</option>)}</select></div>
           <div className="space-y-2 md:col-span-2"><Label htmlFor="planner-notes">Anything else to account for?</Label><Textarea id="planner-notes" maxLength={1000} placeholder="Add availability or study preferences for this week…" value={notes} onChange={(event) => setNotes(event.target.value)} /></div>
           <div className="md:col-span-2"><Button disabled={generating || loading} onClick={() => void generate()}><Wand2 className="h-4 w-4" />{generating ? "Building your plan…" : plan ? "Regenerate plan" : "Generate my plan"}</Button></div>
         </CardContent>
@@ -83,8 +84,8 @@ export function AIPlannerPage() {
         <Card><CardHeader><CardTitle className="flex items-center justify-between gap-3">This week <Button variant="outline" size="sm" disabled={generating} onClick={() => void generate()}><RefreshCw className="h-4 w-4" /> Refresh</Button></CardTitle><CardDescription>{plan.summary}</CardDescription></CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{workload.map((day) => <div key={day.day} className="rounded-xl glass p-4"><p className="text-sm font-medium">{day.day}</p><p className="mt-2 text-xl font-semibold">{(day.minutes / 60).toFixed(1)}h</p><div className="mt-2 h-1.5 rounded-full bg-muted"><div className="h-1.5 rounded-full bg-primary" style={{ width: `${Math.min(100, day.minutes / (availableHours * 60) * 100)}%` }} /></div></div>)}</CardContent>
         </Card>
-        <Card><CardHeader><CardTitle className="flex items-center gap-2"><CalendarDays className="h-4 w-4 text-primary" />Study blocks</CardTitle><CardDescription>Adjust dates or start times to fit your week. Edited blocks stay pinned when you regenerate.</CardDescription></CardHeader>
-          <CardContent className="space-y-3">{loading ? <p className="text-sm text-muted-foreground">Loading plan…</p> : plan.blocks.length === 0 ? <p className="text-sm text-muted-foreground">No open tasks with upcoming deadlines to schedule. Add a task to get started.</p> : plan.blocks.map((block) => <div key={block._id} className="grid gap-3 rounded-xl glass p-4 sm:grid-cols-[1fr_140px_110px] sm:items-center"><div className="flex min-w-0 items-start gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary/15 text-primary"><Clock className="h-4 w-4" /></span><div className="min-w-0"><p className="truncate text-sm font-medium">{block.taskTitle}</p><p className="text-xs text-muted-foreground">{block.subject} · {block.minutes} min</p></div><Badge variant="outline" className="ml-auto">{block.locked ? "Pinned" : "Suggested"}</Badge></div><Input aria-label="Block date" type="date" value={new Date(block.date).toISOString().slice(0, 10)} onChange={(event) => void updateBlock(block._id, "date", event.target.value)} /><div className="flex items-center gap-2"><Input aria-label="Start time" type="time" value={block.startTime} onChange={(event) => void updateBlock(block._id, "startTime", event.target.value)} />{savingBlock === block._id && <Save className="h-4 w-4 animate-pulse text-primary" />}</div></div>)}</CardContent>
+        <Card><CardHeader><CardTitle className="flex items-center gap-2"><CalendarDays className="h-4 w-4 text-primary-text" />Study blocks</CardTitle><CardDescription>Adjust dates or start times to fit your week. Edited blocks stay pinned when you regenerate.</CardDescription></CardHeader>
+          <CardContent className="space-y-3">{loading ? <p className="text-sm text-muted-foreground">Loading plan…</p> : plan.blocks.length === 0 ? <p className="text-sm text-muted-foreground">No open tasks with upcoming deadlines to schedule. Add a task to get started.</p> : plan.blocks.map((block) => <div key={block._id} className="grid gap-3 rounded-xl glass p-4 sm:grid-cols-[1fr_140px_110px] sm:items-center"><div className="flex min-w-0 items-start gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary/15 text-primary-text"><Clock className="h-4 w-4" /></span><div className="min-w-0"><p className="truncate text-sm font-medium">{block.taskTitle}</p><p className="text-xs text-muted-foreground">{block.subject} · {block.minutes} min</p></div><Badge variant="outline" className="ml-auto">{block.locked ? "Pinned" : "Suggested"}</Badge></div><Input aria-label="Block date" type="date" value={new Date(block.date).toISOString().slice(0, 10)} onChange={(event) => void updateBlock(block._id, "date", event.target.value)} /><div className="flex items-center gap-2"><Input aria-label="Start time" type="time" value={block.startTime} onChange={(event) => void updateBlock(block._id, "startTime", event.target.value)} />{savingBlock === block._id && <Save className="h-4 w-4 animate-pulse text-primary-text" />}</div></div>)}</CardContent>
         </Card>
       </>}
     </div>

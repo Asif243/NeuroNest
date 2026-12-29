@@ -7,7 +7,7 @@ export function NotFoundPage() {
   return (
     <div className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden px-4 text-center">
       <GradientBlobs />
-      <Compass className="h-12 w-12 text-primary" />
+      <Compass className="h-12 w-12 text-primary-text" />
       <h1 className="mt-6 text-5xl font-bold tracking-tight">404</h1>
       <p className="mt-3 text-lg font-medium">This page wandered off.</p>
       <p className="mt-1 max-w-sm text-sm text-muted-foreground">

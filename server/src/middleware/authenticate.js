@@ -22,6 +22,7 @@ export const authenticate = asyncHandler(async (req, _res, next) => {
   if (!user) throw ApiError.unauthorized("User no longer exists");
   if (!user.isActive) throw ApiError.forbidden("Your account has been deactivated. Contact an administrator.");
 
+  if ((payload.passwordVersion || 0) !== (user.passwordChangedAt?.getTime() || 0)) throw ApiError.unauthorized("Password changed. Please sign in again.");
   req.user = user;
   next();
 });

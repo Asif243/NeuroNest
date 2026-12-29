@@ -1,0 +1,21 @@
+import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
+import { recoverySecurityStatus, setupRecoverySecurity, updateRecoverySecurity } from "@/features/auth/api";
+import { getApiErrorMessage } from "@/lib/api";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+export function RecoverySecurity() {
+  const [backupCodes, setBackupCodes] = useState<string[]>([]);
+  const [enabled, setEnabled] = useState<boolean | null>(null); const [secret, setSecret] = useState(""); const [password, setPassword] = useState(""); const [code, setCode] = useState(""); const [busy, setBusy] = useState(false); const [error, setError] = useState("");
+  useEffect(() => { recoverySecurityStatus().then((data) => setEnabled(data.enabled)).catch(() => setError("Could not load recovery security settings. Refresh to try again.")); }, []);
+  const submit = async () => {
+    setBusy(true);
+    try {
+      if (!enabled && !secret) { const result = await setupRecoverySecurity(password); setSecret(result.secret); }
+      else { const result = await updateRecoverySecurity(enabled ? "disable" : "enable", password, code); setBackupCodes(result.backupCodes || []); setEnabled(result.enabled); setSecret(""); setCode(""); setPassword(""); toast.success(result.enabled ? "Two-factor password recovery enabled." : "Authenticator recovery protection disabled."); }
+    } catch (error) { toast.error(getApiErrorMessage(error, "Could not update recovery protection.")); } finally { setBusy(false); }
+  };
+  return <Card><CardHeader><CardTitle>Two-factor password recovery</CardTitle><CardDescription>Require both the email recovery code and an authenticator-app code when resetting a forgotten password. Status: {enabled === null ? "loading" : enabled ? "enabled" : "not enabled"}.</CardDescription></CardHeader><CardContent className="space-y-4">{error && <p role="alert" className="text-sm text-danger-foreground">{error}</p>}<p className="text-sm text-muted-foreground">Add the setup key to your authenticator using a time-based account (6 digits, 30 seconds). Save the one-time backup codes after setup so you can recover if you lose your authenticator. This setting protects password recovery.</p>{backupCodes.length > 0 && <div className="rounded-lg border border-primary p-3"><p className="text-sm font-medium">Save these backup codes securely. Each can replace an authenticator code once. They are shown only now.</p><pre className="mt-2 select-all overflow-x-auto text-xs">{backupCodes.join("\n")}</pre><Button className="mt-3" variant="outline" onClick={() => { const url = URL.createObjectURL(new Blob(["NeuroNest password recovery backup codes\nKeep private. Each code works once.\n\n" + backupCodes.join("\n")], { type: "text/plain" })); const link = document.createElement("a"); link.href = url; link.download = "neuronest-recovery-backup-codes.txt"; link.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000); }}>Download backup codes</Button></div>}{secret && <div className="rounded-lg border p-3"><p className="text-sm">Add this setup key in your authenticator, then enter its current code. Setup expires in 10 minutes.</p><code className="mt-2 block break-all select-all">{secret}</code></div>}<div className="space-y-2"><Label htmlFor="recovery-password">Current password</Label><Input id="recovery-password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} /></div>{(enabled || secret) && <div className="space-y-2"><Label htmlFor="recovery-code">Authenticator code</Label><Input id="recovery-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(event) => setCode(event.target.value)} /></div>}<Button disabled={busy || enabled === null || !password || Boolean((enabled || secret) && code.length !== 6)} onClick={() => void submit()}>{busy ? "Saving..." : enabled ? "Disable authenticator protection" : secret ? "Verify and enable" : "Set up authenticator"}</Button></CardContent></Card>;
+}

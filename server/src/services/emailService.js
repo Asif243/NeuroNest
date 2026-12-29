@@ -11,6 +11,10 @@ function getTransporter() {
     host: process.env.SMTP_HOST,
     port: Number(process.env.SMTP_PORT) || 587,
     secure: process.env.SMTP_SECURE === "true",
+    requireTLS: process.env.SMTP_SECURE !== "true",
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
     auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
   });
 
@@ -45,10 +49,10 @@ export function verificationEmailTemplate({ name, verifyUrl }) {
   };
 }
 
-export function passwordResetEmailTemplate({ name, resetUrl }) {
+export function passwordResetEmailTemplate({ name, resetUrl, code }) {
   return {
     subject: "Reset your NeuroNest password",
-    text: `Hi ${name}, reset your password: ${resetUrl}`,
-    html: `<p>Hi ${name},</p><p>We received a request to reset your password.</p><p><a href="${resetUrl}">${resetUrl}</a></p><p>If you didn't request this, you can ignore this email. This link expires in 1 hour.</p>`,
+    text: `Hi ${name}, your recovery code is ${code}. Enter it on the recovery page or open ${resetUrl}. The code expires in 10 minutes. If you did not request this, ignore this email.`,
+    html: `<p>Hi ${name},</p><p>We received a request to reset your password.</p><p><a href="${resetUrl}">${resetUrl}</a></p><p>Your recovery code: <strong>${code}</strong></p><p>If you did not request this, ignore this email. This code expires in 10 minutes and allows up to five attempts.</p>`,
   };
 }

@@ -88,7 +88,7 @@ export function ProfilePage() {
               <div className="space-y-1.5">
                 <Label htmlFor="name">Full name</Label>
                 <Input id="name" {...register("name")} />
-                {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
+                {errors.name && <p className="text-xs text-danger-foreground">{errors.name.message}</p>}
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="email">Email</Label>
@@ -106,7 +106,7 @@ export function ProfilePage() {
             <div className="space-y-1.5">
               <Label htmlFor="bio">Bio</Label>
               <Textarea id="bio" placeholder="A short line about you" {...register("bio")} />
-              {errors.bio && <p className="text-xs text-destructive">{errors.bio.message}</p>}
+              {errors.bio && <p className="text-xs text-danger-foreground">{errors.bio.message}</p>}
             </div>
             <Button type="submit" disabled={!isDirty || updateProfile.isPending}>
               {updateProfile.isPending ? "Saving..." : "Save changes"}

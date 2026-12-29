@@ -1,3 +1,4 @@
+import { WorkloadRescue } from "@/components/dashboard/WorkloadRescue";
 import { Link } from "react-router-dom";
 import { format, isToday, isFuture, isPast, differenceInCalendarDays } from "date-fns";
 import { CheckSquare, Target, ListTodo, Flame, Plus, ArrowRight, CalendarDays } from "lucide-react";
@@ -51,7 +52,7 @@ export function DashboardPage() {
       >
         <div>
           <h1 className="font-serif text-3xl font-medium tracking-tight">
-            {getGreeting(today)}, <span className="text-gradient">{user?.name?.split(" ")[0]}</span>
+            {getGreeting(today)}, <span className="text-primary-text">{user?.name?.split(" ")[0]}</span>
           </h1>
           <p className="mt-1.5 text-sm text-muted-foreground">{format(today, "EEEE, MMMM d")} — here's your day.</p>
         </div>
@@ -80,6 +81,8 @@ export function DashboardPage() {
         </div>
       )}
 
+      <WorkloadRescue />
+
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <Reveal>
@@ -105,7 +108,7 @@ export function DashboardPage() {
             <Card>
               <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle>Recent tasks</CardTitle>
-                <Link to="/tasks" className="flex items-center gap-1 text-xs text-primary hover:underline">
+                <Link to="/tasks" className="flex items-center gap-1 text-xs text-primary-text hover:underline">
                   View all <ArrowRight className="h-3 w-3" />
                 </Link>
               </CardHeader>

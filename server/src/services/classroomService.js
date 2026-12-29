@@ -1,3 +1,5 @@
+import { dueDateChanged } from "./classroomActionCenter.js";
+import { classroomCompletionFields } from "./taskCompletion.js";
 import { google } from "googleapis";
 import ClassroomConnection from "../models/ClassroomConnection.js";
 import Course from "../models/Course.js";
@@ -97,18 +99,19 @@ export async function disconnectClassroom(userId) {
 }
 
 /** Maps Google's submission state + grade fields to our simplified badge states. */
-function mapSubmission(submission) {
+export function mapSubmission(submission) {
   if (!submission) return { state: "unknown", grade: null, late: false };
   const late = Boolean(submission.late);
+  const submitted = (submission.submissionHistory || []).map((entry) => entry.stateHistory).filter((entry) => entry?.state === "TURNED_IN" && entry.stateTimestamp).map((entry) => new Date(entry.stateTimestamp)).filter((date) => !Number.isNaN(date.getTime())).sort((a, b) => b - a)[0] || null;
 
-  if (submission.assignedGrade != null) {
-    return { state: "graded", grade: submission.assignedGrade, late };
-  }
-  if (submission.state === "TURNED_IN") return { state: "turned_in", grade: null, late };
-  if (submission.state === "RETURNED") return { state: "returned", grade: null, late };
   if (["NEW", "CREATED", "RECLAIMED_BY_STUDENT"].includes(submission.state)) {
-    return { state: "not_submitted", grade: null, late };
+    return { state: "not_submitted", grade: submission.assignedGrade ?? null, late };
   }
+  if (submission.assignedGrade != null) {
+    return { state: "graded", grade: submission.assignedGrade, late, completedAt: submitted };
+  }
+  if (submission.state === "TURNED_IN") return { state: "turned_in", grade: null, late, completedAt: submitted };
+  if (submission.state === "RETURNED") return { state: "returned", grade: null, late };
   return { state: "unknown", grade: null, late };
 }
 
@@ -132,6 +135,18 @@ async function fetchSubmissionForItem(classroom, courseId, courseWorkId) {
  * as Course docs / Task docs (source: 'classroom'), including the real
  * submission/grade status and a deep link back to the assignment.
  */
+export async function listAllClassroomPages(fetchPage, field) {
+  const items = []; let pageToken; const seen = new Set();
+  do {
+    const result = await fetchPage(pageToken);
+    items.push(...(result.data[field] || []));
+    pageToken = result.data.nextPageToken;
+    if (pageToken && seen.has(pageToken)) throw new Error("Classroom pagination repeated a page token. Please try syncing again.");
+    if (pageToken) seen.add(pageToken);
+  } while (pageToken);
+  return items;
+}
+
 export async function syncClassroomForUser(userId) {
   const authorized = await getAuthorizedClientForUser(userId);
   if (!authorized) return { synced: false, reason: "not-connected" };
@@ -144,12 +159,12 @@ export async function syncClassroomForUser(userId) {
     // fetch both relationships and merge so nothing is missed depending on
     // how the signed-in account actually uses Classroom.
     const [asStudent, asTeacher] = await Promise.all([
-      classroom.courses.list({ studentId: "me", courseStates: ["ACTIVE"] }),
-      classroom.courses.list({ teacherId: "me", courseStates: ["ACTIVE"] }),
+      listAllClassroomPages((pageToken) => classroom.courses.list({ studentId: "me", courseStates: ["ACTIVE"], pageToken }), "courses"),
+      listAllClassroomPages((pageToken) => classroom.courses.list({ teacherId: "me", courseStates: ["ACTIVE"], pageToken }), "courses"),
     ]);
 
     const courseMap = new Map();
-    for (const course of [...(asStudent.data.courses || []), ...(asTeacher.data.courses || [])]) {
+    for (const course of [...asStudent, ...asTeacher]) {
       courseMap.set(course.id, course);
     }
     const courses = [...courseMap.values()];
@@ -173,8 +188,7 @@ export async function syncClassroomForUser(userId) {
         { upsert: true }
       );
 
-      const workRes = await classroom.courses.courseWork.list({ courseId: course.id, courseWorkStates: ["PUBLISHED"] });
-      const courseWork = workRes.data.courseWork || [];
+      const courseWork = await listAllClassroomPages((pageToken) => classroom.courses.courseWork.list({ courseId: course.id, courseWorkStates: ["PUBLISHED"], pageToken }), "courseWork");
 
       const submissions = await Promise.all(
         courseWork.map((item) => fetchSubmissionForItem(classroom, course.id, item.id))
@@ -190,23 +204,27 @@ export async function syncClassroomForUser(userId) {
                 item.dueDate.year,
                 (item.dueDate.month || 1) - 1,
                 item.dueDate.day || 1,
-                item.dueTime?.hours || 23,
-                item.dueTime?.minutes || 59
+                item.dueTime?.hours ?? 23,
+                item.dueTime?.minutes ?? 59
               )
             )
           : null;
 
-        const existed = await Task.exists({ user: userId, classroomAssignmentId: item.id });
+        const assignmentFilter = { user: userId, source: "classroom", classroomAssignmentId: item.id, $or: [{ classroomCourseId: course.id }, { classroomCourseId: null, classroomCourseName: course.name }] };
+        const existed = await Task.findOne(assignmentFilter).select("status completedAt dueDate classroomSubmissionState").lean();
+        const deadlineChanged = dueDateChanged(existed, dueDate);
 
         // `status` must only ever appear in ONE of $set / $setOnInsert per
         // update — Mongo rejects an update document that touches the same
         // path via two operators, even if only one would apply at runtime.
         const setFields = {
-          title: item.title,
-          description: item.description || "",
-          subject: course.name,
+          title: String(item.title || "Untitled assignment").slice(0, 200),
+          description: String(item.description || "").slice(0, 20000),
+          subject: course.name.slice(0, 80),
           dueDate,
           source: "classroom",
+          classroomCourseId: course.id,
+          classroomLastSyncedAt: new Date(),
           classroomAssignmentId: item.id,
           classroomCourseName: course.name,
           classroomLink: item.alternateLink || "",
@@ -216,20 +234,28 @@ export async function syncClassroomForUser(userId) {
           classroomLate: submission.late,
         };
         const setOnInsertFields = { priority: "medium" };
+        if (deadlineChanged) {
+          setFields.classroomPreviousDueDate = existed.dueDate || null;
+          setFields.classroomDueChangedAt = new Date();
+          setFields.dueReminderSentAt = null;
+        }
 
         if (submission.state === "turned_in" || submission.state === "graded") {
-          setFields.status = "done";
-          setFields.completedAt = new Date();
+          Object.assign(setFields, classroomCompletionFields(existed, submission));
         } else {
-          setOnInsertFields.status = "todo";
+          Object.assign(setFields, classroomCompletionFields(existed, submission));
+          if (!setFields.status) setOnInsertFields.status = "todo";
         }
 
         const task = await Task.findOneAndUpdate(
-          { user: userId, classroomAssignmentId: item.id },
+          existed ? { _id: existed._id, user: userId } : { user: userId, source: "classroom", classroomCourseId: course.id, classroomAssignmentId: item.id },
           { $set: setFields, $setOnInsert: setOnInsertFields },
           { upsert: true, new: true }
         );
 
+        if (deadlineChanged) {
+          await Notification.create({ user: userId, type: "classroom-sync", title: "Classroom deadline changed", message: `"${item.title}" in ${course.name}: ${existed.dueDate ? new Date(existed.dueDate).toISOString() : "no deadline"} -> ${dueDate ? dueDate.toISOString() : "deadline removed"}`.slice(0, 500), relatedEntity: { kind: "task", id: task._id } });
+        }
         if (!existed) newlyImported.push(task);
         importedCount += 1;
       }

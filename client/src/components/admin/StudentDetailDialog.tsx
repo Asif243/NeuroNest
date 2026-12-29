@@ -135,7 +135,7 @@ export function StudentDetailDialog({
 
         <div className="grid grid-cols-2 gap-4">
           <div className="glass flex items-center gap-3 rounded-xl p-4">
-            <CheckSquare className="h-5 w-5 text-primary" />
+            <CheckSquare className="h-5 w-5 text-primary-text" />
             <div>
               <p className="text-lg font-bold leading-none">
                 {student.completedTaskCount}/{student.taskCount}
@@ -208,7 +208,7 @@ export function StudentDetailDialog({
           {tempPassword && (
             <div className="flex items-center justify-between gap-3 rounded-xl border border-warning/40 bg-warning/10 p-3">
               <div className="min-w-0">
-                <p className="text-xs font-medium text-warning">New temporary password (shown once)</p>
+                <p className="text-xs font-medium text-warning-foreground">New temporary password (shown once)</p>
                 <p className="truncate font-mono text-sm">{tempPassword}</p>
               </div>
               <Button variant="ghost" size="icon" onClick={copyPassword}>
@@ -221,7 +221,7 @@ export function StudentDetailDialog({
         <Separator />
 
         <div className="space-y-2.5">
-          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-destructive">
+          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-danger-foreground">
             <AlertTriangle className="h-3.5 w-3.5" /> Danger zone
           </p>
 

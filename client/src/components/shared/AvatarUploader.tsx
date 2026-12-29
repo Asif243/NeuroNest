@@ -36,7 +36,7 @@ export function AvatarUploader({ user }: { user: User }) {
       <button
         onClick={() => inputRef.current?.click()}
         disabled={upload.isPending}
-        className="absolute bottom-0 right-0 grid h-8 w-8 place-items-center rounded-full bg-gradient-brand text-primary-foreground shadow-lg ring-2 ring-background"
+        className="absolute bottom-0 right-0 grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg ring-2 ring-background"
         aria-label="Change avatar"
       >
         {upload.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}

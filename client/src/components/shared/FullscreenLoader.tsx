@@ -15,7 +15,7 @@ export function FullscreenLoader() {
         </motion.div>
         <div className="h-1 w-32 overflow-hidden rounded-full bg-muted">
           <motion.div
-            className="h-full w-1/3 rounded-full bg-gradient-brand"
+            className="h-full w-1/3 rounded-full bg-primary"
             animate={{ x: ["-100%", "220%"] }}
             transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut" }}
           />
